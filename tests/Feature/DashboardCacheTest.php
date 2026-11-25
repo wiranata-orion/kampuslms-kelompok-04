@@ -8,6 +8,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Support\DashboardCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -168,5 +169,68 @@ class DashboardCacheTest extends TestCase
         $this->getJson('/api/v1/dashboard')
             ->assertOk()
             ->assertJsonPath('data.user.name', 'Nama Baru');
+    }
+
+    public function test_dashboard_mahasiswa_menyediakan_kelas_tugas_dan_status_pengumpulan_miliknya(): void
+    {
+        $student = User::factory()->create();
+        $course = Course::factory()->create(['status' => 'active']);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+        $submitted = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'due_at' => Carbon::now()->addDay(),
+            'status' => 'published',
+        ]);
+        $pending = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'due_at' => Carbon::now()->addDays(2),
+            'status' => 'published',
+        ]);
+        $overdue = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'due_at' => Carbon::now()->subDays(3),
+            'status' => 'published',
+        ]);
+        $draft = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'status' => 'draft',
+        ]);
+        $otherCourse = Course::factory()->create(['status' => 'active']);
+        $unrelated = Assignment::factory()->create([
+            'course_id' => $otherCourse->id,
+            'due_at' => Carbon::now()->addDays(3),
+            'status' => 'published',
+        ]);
+        Submission::factory()->create([
+            'assignment_id' => $submitted->id,
+            'user_id' => $student->id,
+        ]);
+
+        Sanctum::actingAs($student);
+        $this->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.learning.summary.active_courses', 1)
+            ->assertJsonPath('data.learning.summary.active_assignments', 3)
+            ->assertJsonPath('data.learning.summary.pending_assignments', 2)
+            ->assertJsonPath('data.learning.summary.submitted_assignments', 1)
+            ->assertJsonPath('data.learning.assignments.0.id', $submitted->id)
+            ->assertJsonPath('data.learning.assignments.0.submission.id', $student->submissions()->first()->id)
+            ->assertJsonPath('data.learning.assignments.1.id', $pending->id)
+            ->assertJsonPath('data.learning.assignments.2.id', $overdue->id)
+            ->assertJsonMissing(['id' => $draft->id]);
+        $this->assertNotContains(
+            $unrelated->id,
+            collect($this->getJson('/api/v1/dashboard')->json('data.learning.assignments'))->pluck('id'),
+        );
+    }
+
+    public function test_dashboard_non_student_does_not_receive_student_learning_data(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+
+        Sanctum::actingAs($dosen);
+        $this->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.learning', null);
     }
 }

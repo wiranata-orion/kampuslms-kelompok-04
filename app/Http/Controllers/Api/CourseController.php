@@ -54,6 +54,15 @@ class CourseController extends Controller
     {
         $course->load('lecturer')->loadCount(['materials', 'assignments']);
         Gate::authorize('view', $course);
+        if ($request->user()->role === 'mahasiswa') {
+            $course->setAttribute('student_progress', [
+                'assignments' => $course->assignments()->where('status', 'published')->count(),
+                'submitted_assignments' => $course->assignments()
+                    ->where('status', 'published')
+                    ->whereHas('submissions', fn ($query) => $query->where('user_id', $request->user()->id))
+                    ->count(),
+            ]);
+        }
 
         return new CourseResource($course);
     }
@@ -125,7 +134,15 @@ class CourseController extends Controller
         $assignments = $course->assignments()
             ->with('course')
             ->withCount('grades')
-            ->when($request->user()->role === 'mahasiswa', fn($query) => $query->where('status', 'published'))
+            ->when(
+                $request->user()->role === 'mahasiswa',
+                fn ($query) => $query->with([
+                    'submissions' => fn ($submissions) => $submissions
+                        ->where('user_id', $request->user()->id)
+                        ->with('grade'),
+                ]),
+            )
+            ->when($request->user()->role === 'mahasiswa', fn ($query) => $query->where('status', 'published'))
             ->when(isset($validated['status']), fn($query) => $query->where('status', $validated['status']))
             ->orderByDesc('due_at')
             ->orderByDesc('id')

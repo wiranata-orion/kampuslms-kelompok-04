@@ -270,6 +270,74 @@ class ApiContractTest extends TestCase
             ->assertJsonPath('data.course.id', $course->id);
     }
 
+    public function test_student_course_progress_and_assignment_statuses_use_the_students_real_records(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $course = $this->createCourse($lecturer, 'PROGRESS101');
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $material = new Material;
+        $material->course_id = $course->id;
+        $material->uploaded_by = $lecturer->id;
+        $material->title = 'Materi progres';
+        $material->description = '';
+        $material->type = 'file';
+        $material->file_path = 'private/materials/progress.pdf';
+        $material->original_name = 'progress.pdf';
+        $material->file_size = 100;
+        $material->mime_type = 'application/pdf';
+        $material->save();
+
+        $submittedAssignment = $this->createAssignment($course, $lecturer, 'published');
+        $pendingAssignment = $this->createAssignment($course, $lecturer, 'published');
+        $this->createAssignment($course, $lecturer, 'draft');
+        $submission = Submission::create([
+            'assignment_id' => $submittedAssignment->id,
+            'user_id' => $student->id,
+            'file_path' => 'submissions/progress.pdf',
+            'original_name' => 'progress.pdf',
+            'file_size' => 100,
+            'submitted_at' => now(),
+            'is_late' => true,
+        ]);
+        Grade::create([
+            'submission_id' => $submission->id,
+            'graded_by' => $lecturer->id,
+            'score' => 80,
+            'graded_at' => now(),
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/courses/'.$course->id)
+            ->assertOk()
+            ->assertJsonPath('data.counts.materials', 1)
+            ->assertJsonPath('data.student_progress.assignments', 2)
+            ->assertJsonPath('data.student_progress.submitted_assignments', 1)
+            ->assertJsonPath('data.student_progress.pending_assignments', 1);
+
+        $assignments = $this->getJson('/api/v1/courses/'.$course->id.'/assignments')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->json('data');
+        $assignmentRows = collect($assignments)->keyBy('id');
+
+        $this->assertSame([
+            'submitted_at' => $submission->submitted_at->toIso8601String(),
+            'is_late' => true,
+            'is_graded' => true,
+        ], $assignmentRows[$submittedAssignment->id]['student_submission']);
+        $this->assertNull($assignmentRows[$pendingAssignment->id]['student_submission']);
+
+        $this->actingAs($lecturer, 'sanctum')
+            ->getJson('/api/v1/courses/'.$course->id)
+            ->assertOk()
+            ->assertJsonMissingPath('data.student_progress');
+        $this->getJson('/api/v1/courses/'.$course->id.'/assignments')
+            ->assertOk()
+            ->assertJsonMissingPath('data.0.student_submission');
+    }
+
     public function test_course_material_and_assignment_lists_paginate_independently(): void
     {
         $lecturer = User::factory()->dosen()->create();

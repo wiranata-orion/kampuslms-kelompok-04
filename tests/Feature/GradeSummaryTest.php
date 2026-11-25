@@ -149,6 +149,77 @@ class GradeSummaryTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_student_grade_summary_can_filter_by_an_enrolled_course_only(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $otherStudent = User::factory()->create();
+        $courseOne = $this->createCourse($lecturer, 'FILTER101');
+        $courseTwo = $this->createCourse($lecturer, 'FILTER102');
+        $notEnrolledCourse = $this->createCourse($lecturer, 'FILTER103');
+        $courseOne->students()->attach($student->id, ['enrolled_at' => now()]);
+        $courseTwo->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $gradeOne = $this->createGrade(
+            $this->createSubmission($this->createAssignment($courseOne, $lecturer, 'Nilai kelas satu'), $student),
+            $lecturer,
+            85,
+            'Kelas satu',
+            true,
+        );
+        $gradeTwo = $this->createGrade(
+            $this->createSubmission($this->createAssignment($courseTwo, $lecturer, 'Nilai kelas dua'), $student),
+            $lecturer,
+            95,
+            'Kelas dua',
+            true,
+        );
+        $this->createGrade(
+            $this->createSubmission($this->createAssignment($notEnrolledCourse, $lecturer, 'Nilai bukan kelas'), $student),
+            $lecturer,
+            100,
+            'Tidak terdaftar',
+            true,
+        );
+        $this->createGrade(
+            $this->createSubmission($this->createAssignment($courseOne, $lecturer, 'Nilai mahasiswa lain'), $otherStudent),
+            $lecturer,
+            70,
+            'Bukan nilai milik sendiri',
+            true,
+        );
+        $this->createGrade(
+            $this->createSubmission($this->createAssignment($courseOne, $lecturer, 'Nilai belum dipublikasikan'), $student),
+            $lecturer,
+            50,
+            'Belum terlihat',
+        );
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/my/grade-summary?course_id='.$courseOne->id)
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $gradeOne->id)
+            ->assertJsonPath('data.0.course.id', $courseOne->id)
+            ->assertDontSee('Nilai kelas dua')
+            ->assertDontSee('Tidak terdaftar')
+            ->assertDontSee('Belum terlihat');
+
+        $this->getJson('/api/v1/my/grade-summary?course_id='.$courseTwo->id)
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $gradeTwo->id)
+            ->assertJsonPath('data.0.course.id', $courseTwo->id);
+
+        $this->getJson('/api/v1/my/grade-summary?course_id='.$notEnrolledCourse->id)
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0)
+            ->assertExactJson([
+                'data' => [],
+                'meta' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 20, 'total' => 0],
+            ]);
+    }
+
     public function test_grade_summaries_are_empty_when_course_has_no_graded_submissions(): void
     {
         $lecturer = User::factory()->dosen()->create();
