@@ -1,11 +1,15 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { usePageData } from '../../composables/usePageData';
+import api, { getErrorMessage } from '../../api';
 
 const page = usePageData('dashboard');
 const recentNotifications = inject('recentNotifications', ref([]));
 const dashboardRoot = ref(null);
 const scrollProgress = ref(0);
+const recentSubmissions = ref([]);
+const submissionsLoading = ref(false);
+const submissionsError = ref('');
 let revealObserver;
 
 const user = computed(() => page.user.value ?? page.data.value?.user);
@@ -60,6 +64,22 @@ function dueState(value) {
     if (days === 1) return 'Besok';
     if (days <= 7) return `${days} hari lagi`;
     return '';
+}
+
+async function loadRecentSubmissions() {
+    submissionsLoading.value = true;
+    submissionsError.value = '';
+    try {
+        const response = await api.get('/my/submissions');
+        if (!Array.isArray(response.data?.data)) {
+            throw new Error('Respons daftar pengumpulan tidak valid.');
+        }
+        recentSubmissions.value = response.data.data.slice(0, 4);
+    } catch (requestError) {
+        submissionsError.value = getErrorMessage(requestError);
+    } finally {
+        submissionsLoading.value = false;
+    }
 }
 
 function revealSectionsInViewport() {
@@ -120,6 +140,10 @@ watch(() => page.data.value, async (data) => {
     observeSections();
     updateScrollProgress();
 });
+
+watch(() => user.value?.role, (role) => {
+    if (role === 'mahasiswa') loadRecentSubmissions();
+}, { immediate: true });
 
 onMounted(() => {
     window.addEventListener('scroll', updateScrollProgress, { passive: true });
@@ -352,6 +376,37 @@ onBeforeUnmount(() => {
             <div v-else class="activity-empty">
                 <span class="activity-empty-icon" aria-hidden="true">✧</span>
                 <div><h3>Semua kabar sudah sampai.</h3><p>Notifikasi terbaru tentang kelas dan aktivitasmu akan muncul di sini.</p></div>
+            </div>
+
+            <div v-if="user?.role === 'mahasiswa'" class="submission-activity">
+                <div class="activity-subheading">
+                    <h3>Pengumpulan terbaru</h3>
+                    <RouterLink to="/my/submissions">Lihat semua <span aria-hidden="true">↗</span></RouterLink>
+                </div>
+                <p v-if="submissionsLoading" class="submission-state" role="status">Memuat pengumpulan…</p>
+                <p v-else-if="submissionsError" class="submission-state submission-state-error" role="alert">{{ submissionsError }}</p>
+                <div v-else-if="recentSubmissions.length" class="activity-timeline submission-timeline">
+                    <RouterLink
+                        v-for="submission in recentSubmissions"
+                        :key="submission.id"
+                        :to="`/submissions/${submission.id}`"
+                        class="activity-item"
+                    >
+                        <span class="timeline-marker" :class="{ 'marker-unread': submission.grade }">{{ submission.grade ? '✓' : '' }}</span>
+                        <div class="activity-copy">
+                            <div class="activity-meta">
+                                <span>{{ submission.assignment?.title ?? 'Pengumpulan tugas' }}</span>
+                                <time>{{ formatActivityTime(submission.submitted_at) }}</time>
+                            </div>
+                            <p>{{ submission.assignment?.course?.name ?? 'Mata kuliah' }} · {{ submission.grade ? `Nilai ${submission.grade.score}` : submission.is_late ? 'Dikumpulkan terlambat' : 'Sudah dikumpulkan' }}</p>
+                        </div>
+                        <span class="activity-arrow" aria-hidden="true">↗</span>
+                    </RouterLink>
+                </div>
+                <div v-else class="activity-empty submission-empty">
+                    <span class="activity-empty-icon" aria-hidden="true">✧</span>
+                    <div><h3>Belum ada aktivitas pengumpulan.</h3><p>Pengumpulan tugasmu akan muncul di sini.</p></div>
+                </div>
             </div>
         </section>
 

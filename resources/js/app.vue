@@ -228,6 +228,7 @@ const navigation = computed(() => {
         items.push({ to: '/my/courses', label: 'Kelas saya', icon: 'courses' });
         if (user.value?.role === 'mahasiswa') {
             items.push(
+                { to: '/my/submissions', label: 'Pengumpulan', icon: 'assignments' },
                 { to: '/my/grade-summary', label: 'Rekap Nilai', icon: 'grades' },
             );
         }

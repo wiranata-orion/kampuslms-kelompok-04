@@ -629,6 +629,13 @@ body { background: var(--dashboard-canvas); color: var(--ink); }
 #app .activity-copy p { max-width: 720px; margin: 5px 0 0; color: var(--dash-muted); font-size: .78rem; line-height: 1.6; }
 #app .activity-unread { margin-top: 3px; color: #a45b7c; font-size: .57rem; font-weight: 850; letter-spacing: .12em; }
 #app .activity-arrow { color: #a45b7c; font-size: .98rem; }
+#app .activity-subheading { display: flex; max-width: 950px; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 5px; }
+#app .activity-subheading h3 { margin: 0; color: var(--dash-ink); font-size: .9rem; }
+#app .activity-subheading a { color: #a45b7c; font-size: .72rem; font-weight: 750; }
+#app .submission-timeline { padding-top: 0; }
+#app .submission-state { max-width: 950px; margin: 0; padding: 14px 0; color: var(--dash-muted); font-size: .78rem; }
+#app .submission-state-error { color: var(--danger); }
+#app .submission-empty { max-width: 950px; min-height: 100px; }
 #app .activity-empty { display: flex; align-items: center; gap: 17px; min-height: 130px; padding: 22px 26px; border: 1px solid var(--dashboard-line); border-radius: 21px; background: color-mix(in srgb, var(--dashboard-card) 74%, transparent); }
 #app .activity-empty-icon { display: grid; width: 48px; height: 48px; flex: 0 0 auto; place-items: center; border-radius: 16px; background: color-mix(in srgb, var(--pink) 18%, var(--dashboard-card)); color: #a45b7c; font-size: 1.4rem; }
 #app .activity-empty h3, #app .section-empty h3 { margin: 0; color: var(--dash-ink); font-size: .95rem; }
