@@ -84,10 +84,17 @@ composer install --ignore-platform-reqs
 Unduh Vue 3, Vue Router, Axios, Vite, dan Tailwind CSS:
 
 ```shell
+npm ci --legacy-peer-deps
+```
+
+Untuk development, jalankan Vite setelah dependensi terpasang:
+
+```shell
 npm run dev
 ```
 
-Jika sebelumnya gagal
+Jika `npm ci` tidak dapat menyelesaikan peer dependency:
+
 ```shell
 npm install --legacy-peer-deps
 ```
@@ -165,8 +172,33 @@ composer run dev
 
 ## 🛠️ Arsitektur & Fitur Utama
 
-- **Backend**: Laravel REST API Controller, Controller laravel yang mengirimkan respon data dalam bentuk format JSON ke frontend
-- **Frontend**: Vue, Vue Router, Axios
+- **Backend**: Laravel 12 REST API, PHP 8.2+, Sanctum untuk autentikasi token.
+- **Frontend**: Vue 3 SPA, Vue Router, Axios, dan Vite.
+- **Database, cache, dan queue**: SQLite/MySQL, Laravel Cache, serta database queue.
+- **Fitur inti**: autentikasi berbasis peran, otorisasi policy dan pencegahan IDOR, enrollment, materi dan submission privat, penilaian, notifikasi, jadwal, dan presensi.
+
+### Menjalankan test dan pemeriksaan kode
+
+Jalankan seluruh Feature Test dan Unit Test dari root repository:
+
+```shell
+php artisan test
+```
+
+Periksa format kode backend tanpa mengubah file:
+
+```shell
+vendor/bin/pint --test app
+```
+
+Build aset frontend seperti yang dilakukan GitHub Actions:
+
+```shell
+npm ci --legacy-peer-deps
+npm run build
+```
+
+Workflow GitHub Actions menjalankan migrasi, build frontend, lalu `php artisan test` pada push dan pull request sesuai konfigurasi `.github/workflows/ci.yml`.
 
 ---
 
@@ -222,5 +254,5 @@ Jika sebuah tugas antrean gagal diproses setelah mencapai batas maksimal percoba
 ## 📌 Pembagian Peran
 - **Feniria**: 
 - **Fitriyansyah Wicaksonoaji**: 
-- **Hamzah Wiranata**: 
+- **Hamzah Wiranata**: Core backend dan autentikasi Sanctum; authorization dengan Gate/Policy, keamanan submission dan pencegahan IDOR; Feature Test keamanan/API, notifikasi dan queue; dokumentasi keamanan/debugging serta koordinasi CI.
 - **Jeshua Austin Daceka**:
