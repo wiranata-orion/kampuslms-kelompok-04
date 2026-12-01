@@ -84,17 +84,10 @@ composer install --ignore-platform-reqs
 Unduh Vue 3, Vue Router, Axios, Vite, dan Tailwind CSS:
 
 ```shell
-npm ci --legacy-peer-deps
-```
-
-Untuk development, jalankan Vite setelah dependensi terpasang:
-
-```shell
 npm run dev
 ```
 
-Jika `npm ci` tidak dapat menyelesaikan peer dependency:
-
+Jika sebelumnya gagal
 ```shell
 npm install --legacy-peer-deps
 ```
@@ -172,33 +165,8 @@ composer run dev
 
 ## 🛠️ Arsitektur & Fitur Utama
 
-- **Backend**: Laravel 12 REST API, PHP 8.2+, Sanctum untuk autentikasi token.
-- **Frontend**: Vue 3 SPA, Vue Router, Axios, dan Vite.
-- **Database, cache, dan queue**: SQLite/MySQL, Laravel Cache, serta database queue.
-- **Fitur inti**: autentikasi berbasis peran, otorisasi policy dan pencegahan IDOR, enrollment, materi dan submission privat, penilaian, notifikasi, jadwal, dan presensi.
-
-### Menjalankan test dan pemeriksaan kode
-
-Jalankan seluruh Feature Test dan Unit Test dari root repository:
-
-```shell
-php artisan test
-```
-
-Periksa format kode backend tanpa mengubah file:
-
-```shell
-vendor/bin/pint --test app
-```
-
-Build aset frontend seperti yang dilakukan GitHub Actions:
-
-```shell
-npm ci --legacy-peer-deps
-npm run build
-```
-
-Workflow GitHub Actions menjalankan migrasi, build frontend, lalu `php artisan test` pada push dan pull request sesuai konfigurasi `.github/workflows/ci.yml`.
+- **Backend**: Laravel REST API Controller, Controller laravel yang mengirimkan respon data dalam bentuk format JSON ke frontend
+- **Frontend**: Vue, Vue Router, Axios
 
 ---
 
@@ -252,7 +220,10 @@ Jika sebuah tugas antrean gagal diproses setelah mencapai batas maksimal percoba
 
 
 ## 📌 Pembagian Peran
-- **Feniria**: 
-- **Fitriyansyah Wicaksonoaji**: 
-- **Hamzah Wiranata**: Core backend dan autentikasi Sanctum; authorization dengan Gate/Policy, keamanan submission dan pencegahan IDOR; Feature Test keamanan/API, notifikasi dan queue; dokumentasi keamanan/debugging serta koordinasi CI.
-- **Jeshua Austin Daceka**:
+
+| Nama Anggota | Akun / Username Git | Total Commit | Peran Utama | Rincian Tanggung Jawab & Fitur yang Dikerjakan |
+|---|---|:---:|---|---|
+| **Feniria**<br>(10241031) |  | **0** |  |  |
+| **Fitriyansyah Wicaksonoaji**<br>(10241033) | `Ajiaja_1033` | **99** | **Caching, Performance Optimization & DevOps Deployment** | • **Caching & Invalidation**:<br>Implementasi cache data (dashboard, kelas, tugas, mahasiswa) serta pembersihan otomatis via Eloquent Model Observers.<br><br>• **Monitoring & Profiling**:<br>Integrasi Laravel Telescope untuk memantau performa query database, waktu eksekusi, dan penggunaan memori.<br><br>• **Benchmarking Performa**:<br>Pengujian dan penyusunan tabel dokumentasi efisiensi query sebelum vs sesudah optimasi.<br><br>• **DevOps & Deployment**:<br>Pembuatan Dockerfile production-ready (PHP 8.4, dynamic port, auto-seed) dan konfigurasi deployment platform Railway. |
+| **Hamzah Wiranata**<br>(10241035) | `Winata`,<br>`Hamzah Wiranata`,<br>`wiranata-orion` | **353** | **Full-Stack Lead, Core Architecture, Auth & Security** | • **Arsitektur API & Backend Core**:<br>Merancang fondasi RESTful API Laravel 12 dan integrasi endpoint ke frontend Vue 3.<br><br>• **Keamanan & Otorisasi**:<br>Implementasi Sanctum, Gate/Policy, role middleware, mitigasi IDOR reset password, dan cascade deletion cleanup.<br><br>• **Sistem Tugas & Berkas**:<br>Alur pengumpulan tugas (*submissions*), penyimpanan berkas privat (`local` disk), download terproteksi, dan proteksi edit tugas yang sudah dinilai.<br><br>• **Antrean & Notifikasi Realtime**:<br>Konfigurasi antrean database (`jobs`, `failed_jobs`, queue worker), event `AssignmentPublished`, listener asinkron, dan integrasi Laravel Reverb.<br><br>• **Frontend Spesifik**:<br>Implementasi *auth state/store*, komponen UI lonceng notifikasi (badge counter & dropdown), serta halaman profil dan *settings* pengguna.<br><br>• **Testing & QA**:<br>Penyusunan Feature Tests, pengujian otorisasi, dan script automated smoke test (`test-authz.sh`). |
+| **Jeshua Austin Daceka**<br>(10241037) | `10241037-cloud`,<br>`austhints` | **53** | **Frontend UI Layout, Master Data & Penilaian** | • **Frontend UI & Navigasi**:<br>Mengembangkan antarmuka SPA Vue 3, mencakup layout dashboard utama, sidebar navigasi, dan tampilan detail kelas.<br><br>• **Master Data & Validasi**:<br>Implementasi API CRUD Pengguna (*Users*), Mata Kuliah (*Courses*), dan Materi (*Materials*) beserta FormRequest validasinya.<br><br>• **Sistem Penilaian (Grading)**:<br>Pembuatan modul penilaian tugas oleh dosen, input skor, catatan feedback, dan notifikasi nilai ke mahasiswa.<br><br>• **Rekap Nilai (Grade Summary)**:<br>Agregasi dan visualisasi nilai akhir mahasiswa per mata kuliah.<br><br>• **Optimasi Query**:<br>Eliminasi query N+1 pada riwayat *Pengumpulan Saya* dan implementasi pagination. |
