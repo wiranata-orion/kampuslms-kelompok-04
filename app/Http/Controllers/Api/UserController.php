@@ -21,7 +21,7 @@ class UserController extends Controller
         $query = User::query()
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = trim((string) $request->query('search'));
-                $query->where(fn($q) => $q->where('name', 'like', "%{$search}%")
+                $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%"));
             })
             ->when($request->filled('role'), fn ($query) => $query->where('role', $request->query('role')))
@@ -52,7 +52,7 @@ class UserController extends Controller
     {
         $validated = $request->validated();
 
-        $user->fill(collect($validated)->reject(fn($value, $key) => $key === 'password' && ! $value)->all());
+        $user->fill(collect($validated)->reject(fn ($value, $key) => $key === 'password' && ! $value)->all());
         $user->save();
 
         return response()->json([
