@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Material extends Model
 {
@@ -32,11 +33,11 @@ class Material extends Model
     {
         static::deleting(function (Material $material) {
             if ($material->file_path) {
-                if (\Illuminate\Support\Facades\Storage::disk('local')->exists($material->file_path)) {
-                    \Illuminate\Support\Facades\Storage::disk('local')->delete($material->file_path);
+                if (Storage::disk('local')->exists($material->file_path)) {
+                    Storage::disk('local')->delete($material->file_path);
                 }
-                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($material->file_path)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($material->file_path);
+                if (Storage::disk('public')->exists($material->file_path)) {
+                    Storage::disk('public')->delete($material->file_path);
                 }
             }
         });
@@ -73,4 +74,3 @@ class Material extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 }
-
