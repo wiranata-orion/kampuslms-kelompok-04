@@ -14,9 +14,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
     /**
      * Create a new notification instance.
      */
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 
     /**
      * Get the notification's delivery channels.
@@ -49,7 +47,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
             'due_at' => $dueDate,
             'message' => "Tugas baru: {$this->assignment->title} telah dipublikasikan.",
             'pesan' => "Tugas baru: {$this->assignment->title} telah dipublikasikan.",
-            'url' => url('/assignments/' . $this->assignment->id),
+            'url' => url('/assignments/'.$this->assignment->id),
         ];
     }
 
