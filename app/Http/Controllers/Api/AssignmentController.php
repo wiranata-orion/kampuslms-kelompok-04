@@ -130,6 +130,7 @@ class AssignmentController extends Controller
             ->response()
             ->setStatusCode($submission->wasRecentlyCreated ? 201 : 200);
     }
+
     private function applyAssignmentInput(Assignment $assignment, array $validated): void
     {
         foreach (['title', 'instructions', 'due_at', 'max_score', 'status'] as $field) {
