@@ -4,6 +4,22 @@ Laravel 12 menemukan policy secara otomatis berdasarkan pasangan
 `App\Models\Foo` dan `App\Policies\FooPolicy`. Policy tidak didaftarkan lagi
 di `AuthServiceProvider`.
 
+## Autentikasi dan respons akses
+
+Endpoint API versi 1 menggunakan Sanctum bearer token. Login memvalidasi email
+dan kata sandi dengan pesan yang sama untuk akun yang tidak dikenal maupun
+kata sandi yang salah; respons resource tidak menyertakan hash kata sandi.
+Logout menghapus token aktif dan endpoint `/api/v1/me` hanya mengembalikan
+profil pemilik token. Route reset kata sandi tanpa verifikasi identitas tidak
+tersedia; controller reset langsung yang tidak terpakai juga sudah dihapus.
+
+Respons API untuk request tanpa autentikasi menggunakan `401` dan pesan
+`Unauthenticated.`. Request terlarang menggunakan `403` dengan pesan umum
+`Anda tidak memiliki akses ke sumber daya ini.` tanpa detail record. Kesalahan
+validasi menggunakan `422`, pesan `Data yang diberikan tidak valid.`, dan
+daftar `errors` per field. Kontrak tersebut dipusatkan di
+`bootstrap/app.php` dan dijaga oleh `tests/Feature/ApiContractTest.php`.
+
 ## Aturan yang diterapkan
 
 | Aksi | Admin | Dosen | Mahasiswa |
@@ -122,6 +138,31 @@ memverifikasi skenario berikut:
 - Pemilik submission, dosen pengampu, dan admin dapat melihat dan mengunduh submission; pihak lain menghasilkan `403`.
 - Berkas fisik dihapus secara otomatis saat record dihapus via Eloquent deleting event.
 - Dosen lain tidak dapat memberi atau mempublikasikan nilai; mahasiswa hanya dapat melihat nilainya sendiri setelah dosen mempublikasikannya.
+
+Jalankan seluruh pengujian autentikasi, kontrak API, dan otorisasi lokal dengan
+`php artisan test`; untuk cek format backend gunakan `vendor/bin/pint --test app`.
+Test otomasi tidak menggantikan pemeriksaan konfigurasi dan perilaku deployment
+produksi.
+
+Audit dependency JavaScript terakhir (`npm audit`) tidak menemukan advisori
+setelah dependency diperbarui dalam batas versi yang diizinkan package manifest.
+
+## Tindak lanjut keamanan deployment
+
+Review dokumentasi dan konfigurasi deployment menemukan dua hal yang perlu
+ditangani bersama PIC deployment:
+
+- `docs/w12/deployment.md` memuat nilai `APP_KEY` literal pada contoh konfigurasi
+  dan header `Set-Cookie` dari respons live. Hapus nilai sensitif dari
+  dokumentasi; jika key tersebut pernah aktif, rotasi `APP_KEY` dan
+  invalidasikan sesi terkait.
+- `Dockerfile` menambahkan variabel koneksi database, termasuk `DB_PASSWORD`,
+  ke berkas konfigurasi Supervisor. Jangan menyalin rahasia ke berkas image atau
+  konfigurasi; hapus pencatatan tersebut dan rotasi kata sandi database jika
+  pernah ter-deploy.
+
+Perubahan deployment ini tidak dilakukan dalam jobdesk Wiranata; perlu
+diverifikasi dan ditangani oleh PIC deployment sebelum rilis berikutnya.
 
 Jalankan tes terfokus lokal dengan:
 
