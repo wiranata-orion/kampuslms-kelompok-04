@@ -56,7 +56,9 @@ Body `/.env` tidak dibuka. Smoke script otorisasi produksi tidak dijalankan: set
 
 ## Fase 5 — CI
 
-`gh auth status` menunjukkan GitHub CLI belum login. `gh run list --branch feat/wiranata-build --limit 5` tidak dapat mengambil run. HEAD lokal `16e8598` satu commit di depan remote dan belum di-push; status/run CI untuk HEAD tersebut belum terverifikasi. Jalankan `gh auth login` sebelum pemeriksaan CI dapat dilanjutkan.
+Run CI terbaru yang dapat diverifikasi adalah [#46675713613](https://github.com/wiranata-orion/kampuslms-kelompok-04/actions/runs/46675713613): **success**, workflow `CI`, event `pull_request`, pada commit `31df5b1a23372d62135e054862abaf1652c037e9`. SHA tersebut cocok dengan HEAD remote `origin/feat/wiranata-build` saat diperiksa.
+
+HEAD lokal awal pemeriksaan, `16e85986937b2716639bbd1b7cfd7dd102d42a59`, satu commit di depan remote dan belum di-push. Karena run #46675713613 menguji commit remote `31df5b1`, run itu bukan bukti CI untuk HEAD lokal atau commit lokal yang dibuat setelahnya; CI untuk perubahan lokal tetap belum terverifikasi.
 
 ## Fase 6 — Celah jobdesk opsional
 
@@ -67,5 +69,5 @@ Body `/.env` tidak dibuka. Smoke script otorisasi produksi tidak dijalankan: set
 
 - Login akun demo per role di produksi dan smoke test otorisasi produksi: skrip mengirim POST login, dilarang oleh batas read-only.
 - Akses database produksi dan status queue worker Railway: tidak ada akses observasi yang tersedia.
-- CI untuk HEAD lokal: belum di-push dan GitHub CLI belum terautentikasi.
+- CI untuk HEAD lokal dan commit hasil pemeriksaan: belum di-push; run sukses yang tersedia hanya untuk commit remote `31df5b1`.
 - Test khusus empty state dan verifikasi tampilan UI skenario 20 mahasiswa: tidak dilakukan.
