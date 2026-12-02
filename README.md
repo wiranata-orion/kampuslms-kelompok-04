@@ -163,6 +163,26 @@ composer run dev
 
 ---
 
+## Menjalankan Test
+
+```shell
+# Seluruh test
+php artisan test
+
+# Test API contract/autentikasi, otorisasi, submission, dan notifikasi queue
+php artisan test --filter='ApiContractTest|AuthorizationPolicyTest|SubmissionUploadTest|NewAssignmentNotificationTest'
+
+# Smoke test otorisasi lokal
+./scripts/test-authz.sh --local
+
+# Cek format kode aplikasi
+vendor/bin/pint --test app
+```
+
+Jangan menjalankan `php artisan config:cache` di lokal sebelum test; jalankan `php artisan config:clear` setelahnya.
+
+---
+
 ## 🛠️ Arsitektur & Fitur Utama
 
 - **Backend**: Laravel REST API Controller, Controller laravel yang mengirimkan respon data dalam bentuk format JSON ke frontend
