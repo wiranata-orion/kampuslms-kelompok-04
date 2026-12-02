@@ -349,4 +349,3 @@ class SubmissionUploadTest extends TestCase
         $this->assertEquals('jawaban_awal.pdf', $submission->fresh()->original_name);
     }
 }
-
