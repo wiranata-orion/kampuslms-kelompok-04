@@ -61,8 +61,7 @@ class CourseScheduleService
                     continue;
                 }
 
-                $hasConflict = $busySchedules->contains(fn (CourseSchedule $schedule) =>
-                    (int) $schedule->weekday === $weekday
+                $hasConflict = $busySchedules->contains(fn (CourseSchedule $schedule) => (int) $schedule->weekday === $weekday
                     && substr((string) $schedule->starts_at, 0, 5) < $end
                     && substr((string) $schedule->ends_at, 0, 5) > $start
                 );

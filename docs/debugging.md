@@ -20,3 +20,21 @@ Saat ini kedua endpoint mengembalikan `404`.
 
 **Pencegahan regresi:** `test_password_reset_endpoints_are_not_exposed_without_verification`
 di `tests/Feature/ApiContractTest.php` memastikan endpoint guest tidak tersedia.
+
+## Notifikasi tugas tidak muncul
+
+**Gejala:** Tugas sudah dipublikasikan, tetapi notifikasi tidak terlihat pada
+akun mahasiswa.
+
+**Pemeriksaan:** Pastikan tugas berstatus `published`, mahasiswa terdaftar pada
+course, dan koneksi queue di `.env` tersedia (`QUEUE_CONNECTION=database` pada
+konfigurasi contoh). Listener `SendNewAssignmentNotifications` berjalan sebagai
+queue job; pada lingkungan database jalankan worker dengan
+`php artisan queue:work --tries=3`. Periksa job yang gagal dengan
+`php artisan queue:failed` dan log aplikasi untuk pesan kegagalan listener.
+
+**Pencegahan regresi:** `NewAssignmentNotificationTest` memeriksa dispatch
+event, pengiriman ke mahasiswa terdaftar, penyimpanan notifikasi database,
+jumlah percobaan, backoff, dan pencatatan kegagalan. Test tersebut tidak
+membuktikan worker queue di server produksi berjalan; verifikasi worker tetap
+perlu dilakukan pada deployment.

@@ -180,6 +180,35 @@ class NewAssignmentNotificationTest extends TestCase
         $this->assertSame('Subnetting IPv4', $notificationData['title']);
     }
 
+    public function test_queued_assignment_notification_is_processed_by_database_worker(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id, 'name' => 'Jaringan Komputer']);
+        $student = User::factory()->create();
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+            'title' => 'Tugas Queue',
+            'status' => 'published',
+        ]);
+
+        AssignmentPublished::dispatch($assignment);
+
+        $this->assertDatabaseCount('jobs', 1);
+        $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true])
+            ->assertExitCode(0);
+
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $student->id,
+            'notifiable_type' => User::class,
+            'type' => NewAssignmentNotification::class,
+        ]);
+    }
+
     public function test_listener_queue_configuration_and_failed_method(): void
     {
         $listener = new SendNewAssignmentNotifications();

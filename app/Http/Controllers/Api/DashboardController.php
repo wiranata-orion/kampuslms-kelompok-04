@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
         return response()->json([
             'data' => [
-                //blok user selalu dibaca langsung (data pribadi, tidak di-cache)
+                // blok user selalu dibaca langsung (data pribadi, tidak di-cache)
                 'user' => (new UserResource($user))->resolve($request),
 
                 'stats' => DashboardCache::stats($user),

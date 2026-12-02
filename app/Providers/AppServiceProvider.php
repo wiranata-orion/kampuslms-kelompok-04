@@ -29,7 +29,6 @@ class AppServiceProvider extends ServiceProvider
 
         Schema::defaultStringLength(191);
 
-        
         Model::shouldBeStrict(! $this->app->isProduction());
 
         // Penghapusan berkas fisik mengikuti siklus hidup record.
@@ -44,7 +43,6 @@ class AppServiceProvider extends ServiceProvider
         Assignment::observe(DashboardCacheObserver::class);
         Submission::observe(DashboardCacheObserver::class);
 
-        
         Blade::if('role', function (string ...$roles) {
             $user = auth()->user();
 

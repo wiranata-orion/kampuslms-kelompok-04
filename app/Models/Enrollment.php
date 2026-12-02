@@ -8,30 +8,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enrollment extends Model
 {
-	use HasFactory;
+    use HasFactory;
 
-	protected $table = 'course_user';
+    protected $table = 'course_user';
 
-	protected $fillable = [
-		'course_id',
-		'user_id',
-		'enrolled_at',
-	];
+    protected $fillable = [
+        'course_id',
+        'user_id',
+        'enrolled_at',
+    ];
 
-	protected function casts(): array
-	{
-		return [
-			'enrolled_at' => 'datetime',
-		];
-	}
+    protected function casts(): array
+    {
+        return [
+            'enrolled_at' => 'datetime',
+        ];
+    }
 
-	public function course(): BelongsTo
-	{
-		return $this->belongsTo(Course::class);
-	}
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
 
-	public function student(): BelongsTo
-	{
-		return $this->belongsTo(User::class, 'user_id');
-	}
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

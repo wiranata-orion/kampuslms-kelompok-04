@@ -44,9 +44,8 @@ class CourseEnrollmentController extends Controller
     {
         $validated = $request->validated();
         abort_if($course->students()->whereKey($validated['user_id'])->exists(), 409, 'Mahasiswa sudah terdaftar di mata kuliah ini.');
-        $course->students()->attach($validated['user_id'], ['enrolled_at' => now()]); //attach pada pivot tidak memicu event model, jadi cache dibersihkan manual
+        $course->students()->attach($validated['user_id'], ['enrolled_at' => now()]); // attach pada pivot tidak memicu event model, jadi cache dibersihkan manual
         DashboardCache::forgetStudent((int) $validated['user_id']);
-
 
         return response()->json(['data' => ['message' => 'Mahasiswa berhasil didaftarkan.']], 201);
     }
