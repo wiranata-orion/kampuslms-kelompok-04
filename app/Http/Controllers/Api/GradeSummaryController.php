@@ -29,6 +29,9 @@ class GradeSummaryController extends Controller
     public function mine(Request $request)
     {
         Gate::authorize('viewOwnSummary', Grade::class);
+        $validated = $request->validate([
+            'course_id' => ['sometimes', 'integer', 'min:1'],
+        ]);
 
         $student = $request->user();
         $grades = Grade::query()
@@ -37,6 +40,13 @@ class GradeSummaryController extends Controller
                 $query->where('user_id', $student->id)
                     ->whereHas('assignment.course.students', fn ($students) => $students->whereKey($student->id));
             })
+            ->when(
+                isset($validated['course_id']),
+                fn ($query) => $query->whereHas(
+                    'submission.assignment',
+                    fn ($assignments) => $assignments->where('course_id', $validated['course_id']),
+                ),
+            )
             ->with(['submission.student', 'submission.assignment.course'])
             ->latest('graded_at')
             ->orderByDesc('id')

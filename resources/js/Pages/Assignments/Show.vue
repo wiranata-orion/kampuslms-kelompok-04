@@ -1,16 +1,34 @@
 <script setup>
 import { ref } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import PageFrame from '../../components/PageFrame.vue';
 import { usePageData } from '../../composables/usePageData';
 
 const page = usePageData('assignment');
 const file = ref(null);
 const note = ref('');
+const router = useRouter();
+const route = useRoute();
+
+function goBack() {
+    const previous = router.options.history.state.back;
+    if (typeof previous === 'string' && previous.startsWith('/') && previous !== route.fullPath && !previous.startsWith('/login')) {
+        router.back();
+        return;
+    }
+
+    router.push(`/courses/${page.data.value.course_id}/assignments`);
+}
 </script>
 
 <template>
-    <PageFrame :title="page.data.value?.title ?? 'Detail tugas'" :subtitle="page.data.value ? `${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}` : ''" :loading="page.loading.value" :error="page.error.value">
+    <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-assignment-detail'] : []">
+    <PageFrame :title="page.data.value?.title ?? 'Detail tugas'" :subtitle="page.data.value ? (page.user.value?.role === 'mahasiswa' ? `${page.data.value.course?.name ?? ''} · ${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}` : `${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}`) : ''" :loading="page.loading.value" :error="page.error.value">
         <template #actions>
+            <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" @click="goBack">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                Kembali ke tugas
+            </button>
             <RouterLink v-if="page.data.value?.permissions?.can_update" class="button button-quiet" :to="`/assignments/${page.data.value.id}/edit`">Edit tugas</RouterLink>
             <RouterLink v-if="page.user.value?.role === 'dosen' && page.data.value" class="button" :to="`/assignments/${page.data.value.id}/submissions`">Lihat pengumpulan</RouterLink>
         </template>
@@ -62,6 +80,7 @@ const note = ref('');
             <button v-if="page.data.value.permissions?.can_delete" class="button button-danger" @click="page.remove('assignments', page.data.value)">Hapus tugas</button>
         </section>
     </PageFrame>
+    </div>
 </template>
 
 <style scoped>
@@ -84,4 +103,23 @@ const note = ref('');
 .pill.pill-waiting { background: #fef3c7; color: #b45309; }
 .graded-notice { margin-top: 16px; padding: 14px 18px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; font-size: 0.95rem; }
 .graded-notice p { margin: 0; }
+.student-refined-page :deep(.page-heading) { align-items: center; }
+.student-refined-page :deep(.page-heading h1) { margin: 4px 0; font-size: clamp(1.9rem, 3vw, 2.45rem); letter-spacing: -.04em; }
+.student-refined-page :deep(.eyebrow) { color: var(--blue-deep); }
+.student-refined-page :deep(.panel) { padding: clamp(20px, 3vw, 34px); border-color: var(--dashboard-line); border-radius: 20px; background: var(--dashboard-card); color: var(--dashboard-ink); box-shadow: var(--shadow); }
+.student-assignment-detail :deep(.muted) { color: var(--dashboard-muted); }
+.student-assignment-detail .back-button { display: inline-flex; align-items: center; gap: 8px; }
+.student-assignment-detail .back-button svg { width: 18px; height: 18px; }
+.student-assignment-detail h2 { color: var(--dashboard-ink); }
+.student-assignment-detail .instructions { color: var(--dashboard-ink); font-size: 1rem; line-height: 1.8; }
+.student-assignment-detail .notice { border: 1px solid var(--dashboard-line); background: var(--surface-soft); color: var(--dashboard-ink); }
+.student-assignment-detail .pill { border: 1px solid color-mix(in srgb, var(--blue) 25%, transparent); background: color-mix(in srgb, var(--powder) 38%, transparent); color: #405d83; }
+.student-assignment-detail .submission-summary .pill.late { border-color: #efc7a6; background: #fff3e8; color: #9a5c2e; }
+.student-assignment-detail .pill.pill-graded { border-color: #b6d2f3; background: #e7f1fc; color: #405d83; }
+.student-assignment-detail .pill.pill-waiting { border-color: #eddca0; background: #fff9e7; color: #8b6b22; }
+[data-theme='dark'] .student-assignment-detail .pill { color: #b6d2f3; }
+[data-theme='dark'] .student-assignment-detail .submission-summary .pill.late { border-color: #825e47; background: #49382d; color: #f2c39d; }
+[data-theme='dark'] .student-assignment-detail .pill.pill-graded { border-color: #526883; background: #2e4056; color: #b6d2f3; }
+[data-theme='dark'] .student-assignment-detail .pill.pill-waiting { border-color: #746543; background: #463e2b; color: #f0d889; }
+@media (max-width: 680px) { .student-assignment-detail :deep(.page-heading) { align-items: flex-start; } }
 </style>
