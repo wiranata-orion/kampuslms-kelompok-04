@@ -12,14 +12,13 @@ use App\Models\User;
 use App\Policies\SubmissionPolicy;
 use App\Support\ApiResponse;
 use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\DemoAccountSeeder;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -43,61 +42,38 @@ class ApiContractTest extends TestCase
             ->assertJsonStructure(['message', 'errors' => ['email', 'password']]);
     }
 
-    public function test_direct_password_reset_can_find_a_user_by_nim_or_email(): void
+    public function test_login_rejects_wrong_password_and_unknown_email_with_the_same_error(): void
     {
-        $user = User::factory()->create([
-            'email' => 'reset@example.test',
-            'nim_nip' => 'NIM-RESET-1',
-        ]);
+        $user = User::factory()->create(['email' => 'known-user@example.test']);
 
-        $this->postJson('/api/v1/auth/check-user', ['identifier' => $user->nim_nip])
-            ->assertOk()
-            ->assertJsonPath('success', true);
+        $wrongPassword = $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'incorrect-password',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
 
-        $this->postJson('/api/v1/auth/check-user', ['identifier' => $user->email])
-            ->assertOk()
-            ->assertJsonPath('success', true);
+        $unknownEmail = $this->postJson('/api/v1/auth/login', [
+            'email' => 'unknown-user@example.test',
+            'password' => 'incorrect-password',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
 
-        $this->postJson('/api/v1/auth/check-user', ['identifier' => 'missing@example.test'])
-            ->assertUnprocessable()
-            ->assertJsonPath('success', false);
+        $this->assertSame(
+            $wrongPassword->json('errors.email'),
+            $unknownEmail->json('errors.email'),
+        );
     }
 
-    public function test_demo_admin_cannot_use_password_reset_but_other_demo_accounts_can(): void
+    public function test_password_reset_endpoints_are_not_exposed_without_verification(): void
     {
-        $this->seed(DemoAccountSeeder::class);
-
-        $this->postJson('/api/v1/auth/check-user', ['identifier' => 'admin@kampuslms.test'])
-            ->assertForbidden()
-            ->assertJsonPath('message', 'Akun admin tidak dapat mengganti kata sandi melalui fitur ini.');
-
-        foreach ([
-            'dosen@kampuslms.test',
-            'mahasiswa@kampuslms.test',
-            '198801012022011001',
-            '10241001',
-        ] as $identifier) {
-            $this->postJson('/api/v1/auth/check-user', ['identifier' => $identifier])
-                ->assertOk()
-                ->assertJsonPath('success', true);
-        }
-    }
-
-    public function test_admin_password_cannot_be_changed_through_reset_endpoint(): void
-    {
-        $admin = User::factory()->admin()->create([
-            'email' => 'admin-reset@example.test',
-            'password' => 'current-password',
-        ]);
+        $this->postJson('/api/v1/auth/check-user', ['identifier' => 'NIM-RESET-1'])
+            ->assertNotFound();
 
         $this->postJson('/api/v1/auth/reset-password', [
-            'identifier' => $admin->email,
+            'identifier' => 'NIM-RESET-1',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ])->assertForbidden()
-            ->assertJsonPath('message', 'Akun admin tidak dapat mengganti kata sandi melalui fitur ini.');
-
-        $this->assertTrue(Hash::check('current-password', $admin->fresh()->password));
+        ])->assertNotFound();
     }
 
     public function test_database_seeder_runs_with_lazy_loading_prevention_enabled(): void
@@ -106,22 +82,6 @@ class ApiContractTest extends TestCase
 
         $this->assertDatabaseCount('users', 34);
         $this->assertGreaterThan(0, Grade::query()->count());
-    }
-
-    public function test_direct_password_reset_updates_the_password_for_a_matching_nim(): void
-    {
-        $user = User::factory()->create(['nim_nip' => 'NIM-RESET-2']);
-        $user->createToken('existing-session');
-
-        $this->postJson('/api/v1/auth/reset-password', [
-            'identifier' => $user->nim_nip,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
-        ])->assertOk()
-            ->assertJsonPath('success', true);
-
-        $this->assertTrue(Hash::check('new-password-123', $user->fresh()->password));
-        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_forbidden_assignment_request_returns_the_contract_message(): void
@@ -175,6 +135,27 @@ class ApiContractTest extends TestCase
 
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
         $this->assertDatabaseCount('personal_access_tokens', 0);
+        Auth::forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_admin_lecturer_and_student_can_authenticate(): void
+    {
+        $users = [
+            User::factory()->admin()->create(),
+            User::factory()->dosen()->create(),
+            User::factory()->create(['role' => 'mahasiswa']),
+        ];
+
+        foreach ($users as $user) {
+            $this->postJson('/api/v1/auth/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ])->assertOk()
+                ->assertJsonPath('data.user.role', $user->role);
+
+            Auth::forgetGuards();
+        }
     }
 
     public function test_course_collections_are_scoped_and_include_counts_and_lecturer(): void
@@ -652,20 +633,19 @@ class ApiContractTest extends TestCase
         $this->assertDatabaseHas('assignments', ['id' => $assignmentId]);
     }
 
-    
     public function test_my_submissions_are_scoped_and_permissions_use_batched_relations(): void
     {
-    	$lecturer = User::factory()->dosen()->create();
-    	$student = User::factory()->create();
-    	$otherStudent = User::factory()->create();
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $otherStudent = User::factory()->create();
 
-    	$courses = collect([
+        $courses = collect([
             $this->createCourse($lecturer, 'API302'),
             $this->createCourse($lecturer, 'API304'),
             $this->createCourse($lecturer, 'API305'),
-   	]);
+        ]);
 
-    	foreach ($courses as $course) {
+        foreach ($courses as $course) {
             $course->students()->attach(
                 [$student->id, $otherStudent->id],
                 ['enrolled_at' => now()]
