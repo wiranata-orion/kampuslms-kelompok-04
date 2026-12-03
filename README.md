@@ -159,7 +159,27 @@ Akses aplikasi di browser melalui URL: **`http://127.0.0.1:8000`**
 ```shell
 composer run dev
 ```
-*(Perintah ini akan mengeksekusi server backend dan Vite compiler sekaligus dalam satu terminal).*
+*(Perintah ini akan menghapus cache konfigurasi lokal terlebih dahulu, lalu mengeksekusi server backend, queue worker, dan Vite compiler sekaligus dalam satu terminal. Jangan menjalankan `php artisan config:cache` pada environment lokal sebelum menjalankan tes; gunakan `php artisan config:clear` setelahnya.)*
+
+---
+
+## Menjalankan Test
+
+```shell
+# Seluruh test
+php artisan test
+
+# Test API contract/autentikasi, otorisasi, submission, dan notifikasi queue
+php artisan test --filter='ApiContractTest|AuthorizationPolicyTest|SubmissionUploadTest|NewAssignmentNotificationTest'
+
+# Smoke test otorisasi lokal
+./scripts/test-authz.sh --local
+
+# Cek format kode aplikasi
+vendor/bin/pint --test app
+```
+
+Jangan menjalankan `php artisan config:cache` di lokal sebelum test; jalankan `php artisan config:clear` setelahnya.
 
 ---
 
@@ -224,6 +244,6 @@ Jika sebuah tugas antrean gagal diproses setelah mencapai batas maksimal percoba
 | Nama Anggota | Akun / Username Git | Total Commit | Peran Utama | Rincian Tanggung Jawab & Fitur yang Dikerjakan |
 |---|---|:---:|---|---|
 | **Feniria**<br>(10241031) |  | **0** |  |  |
-| **Fitriyansyah Wicaksonoaji**<br>(10241033) | `Ajiaja_1033` | **99** | **Caching, Performance Optimization & DevOps Deployment** | • **Caching & Invalidation**:<br>Implementasi cache data (dashboard, kelas, tugas, mahasiswa) serta pembersihan otomatis via Eloquent Model Observers.<br><br>• **Monitoring & Profiling**:<br>Integrasi Laravel Telescope untuk memantau performa query database, waktu eksekusi, dan penggunaan memori.<br><br>• **Benchmarking Performa**:<br>Pengujian dan penyusunan tabel dokumentasi efisiensi query sebelum vs sesudah optimasi.<br><br>• **DevOps & Deployment**:<br>Pembuatan Dockerfile production-ready (PHP 8.4, dynamic port, auto-seed) dan konfigurasi deployment platform Railway. |
-| **Hamzah Wiranata**<br>(10241035) | `Winata`,<br>`Hamzah Wiranata`,<br>`wiranata-orion` | **353** | **Full-Stack Lead, Core Architecture, Auth & Security** | • **Arsitektur API & Backend Core**:<br>Merancang fondasi RESTful API Laravel 12 dan integrasi endpoint ke frontend Vue 3.<br><br>• **Keamanan & Otorisasi**:<br>Implementasi Sanctum, Gate/Policy, role middleware, mitigasi IDOR reset password, dan cascade deletion cleanup.<br><br>• **Sistem Tugas & Berkas**:<br>Alur pengumpulan tugas (*submissions*), penyimpanan berkas privat (`local` disk), download terproteksi, dan proteksi edit tugas yang sudah dinilai.<br><br>• **Antrean & Notifikasi Realtime**:<br>Konfigurasi antrean database (`jobs`, `failed_jobs`, queue worker), event `AssignmentPublished`, listener asinkron, dan integrasi Laravel Reverb.<br><br>• **Frontend Spesifik**:<br>Implementasi *auth state/store*, komponen UI lonceng notifikasi (badge counter & dropdown), serta halaman profil dan *settings* pengguna.<br><br>• **Testing & QA**:<br>Penyusunan Feature Tests, pengujian otorisasi, dan script automated smoke test (`test-authz.sh`). |
+| **Fitriyansyah Wicaksonoaji**<br>(10241033) | `Ajiaja_1033` | **114** | **Caching, Performance Optimization & DevOps Deployment** | • **Caching & Invalidation**:<br>Implementasi cache data (dashboard, kelas, tugas, mahasiswa) serta pembersihan otomatis via Eloquent Model Observers.<br><br>• **Monitoring & Profiling**:<br>Integrasi Laravel Telescope untuk memantau performa query database, waktu eksekusi, dan penggunaan memori.<br><br>• **Benchmarking Performa**:<br>Pengujian dan penyusunan tabel dokumentasi efisiensi query sebelum vs sesudah optimasi.<br><br>• **DevOps & Deployment**:<br>Pembuatan Dockerfile production-ready (PHP 8.4, dynamic port, auto-seed) dan konfigurasi deployment platform Railway. |
+| **Hamzah Wiranata**<br>(10241035) | `Winata`,<br>`Hamzah Wiranata`,<br>`wiranata-orion` | **242** | **Full-Stack Lead, Core Architecture, Auth & Security** | • **Arsitektur API & Backend Core**:<br>Merancang fondasi RESTful API Laravel 12 dan integrasi endpoint ke frontend Vue 3.<br><br>• **Keamanan & Otorisasi**:<br>Implementasi Sanctum, Gate/Policy, role middleware, mitigasi IDOR reset password, dan cascade deletion cleanup.<br><br>• **Sistem Tugas & Berkas**:<br>Alur pengumpulan tugas (*submissions*), penyimpanan berkas privat (`local` disk), download terproteksi, dan proteksi edit tugas yang sudah dinilai.<br><br>• **Antrean & Notifikasi Realtime**:<br>Konfigurasi antrean database (`jobs`, `failed_jobs`, queue worker), event `AssignmentPublished`, listener asinkron, dan integrasi Laravel Reverb.<br><br>• **Frontend Spesifik**:<br>Implementasi *auth state/store*, komponen UI lonceng notifikasi (badge counter & dropdown), serta halaman profil dan *settings* pengguna.<br><br>• **Testing & QA**:<br>Penyusunan Feature Tests, pengujian otorisasi, dan script automated smoke test (`test-authz.sh`). |
 | **Jeshua Austin Daceka**<br>(10241037) | `10241037-cloud`,<br>`austhints` | **53** | **Frontend UI Layout, Master Data & Penilaian** | • **Frontend UI & Navigasi**:<br>Mengembangkan antarmuka SPA Vue 3, mencakup layout dashboard utama, sidebar navigasi, dan tampilan detail kelas.<br><br>• **Master Data & Validasi**:<br>Implementasi API CRUD Pengguna (*Users*), Mata Kuliah (*Courses*), dan Materi (*Materials*) beserta FormRequest validasinya.<br><br>• **Sistem Penilaian (Grading)**:<br>Pembuatan modul penilaian tugas oleh dosen, input skor, catatan feedback, dan notifikasi nilai ke mahasiswa.<br><br>• **Rekap Nilai (Grade Summary)**:<br>Agregasi dan visualisasi nilai akhir mahasiswa per mata kuliah.<br><br>• **Optimasi Query**:<br>Eliminasi query N+1 pada riwayat *Pengumpulan Saya* dan implementasi pagination. |

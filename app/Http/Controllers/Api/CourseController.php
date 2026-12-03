@@ -35,10 +35,10 @@ class CourseController extends Controller
         };
 
         $courses = $courses
-            ->when($request->filled('status'), fn($query) => $query->where('status', $request->query('status')))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->query('status')))
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = trim((string) $request->query('search'));
-                $query->where(fn($q) => $q->where('code', 'like', "%{$search}%")
+                $query->where(fn ($q) => $q->where('code', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%"));
             })
             ->with('lecturer')
@@ -143,7 +143,7 @@ class CourseController extends Controller
                 ]),
             )
             ->when($request->user()->role === 'mahasiswa', fn ($query) => $query->where('status', 'published'))
-            ->when(isset($validated['status']), fn($query) => $query->where('status', $validated['status']))
+            ->when(isset($validated['status']), fn ($query) => $query->where('status', $validated['status']))
             ->orderByDesc('due_at')
             ->orderByDesc('id')
             ->paginate(20);
