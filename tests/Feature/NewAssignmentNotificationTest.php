@@ -76,7 +76,7 @@ class NewAssignmentNotificationTest extends TestCase
             'status' => 'draft',
         ]);
 
-        (new SendNewAssignmentNotifications())->handle(new AssignmentPublished($assignment));
+        (new SendNewAssignmentNotifications)->handle(new AssignmentPublished($assignment));
 
         Notification::assertNothingSent();
     }
@@ -102,7 +102,7 @@ class NewAssignmentNotificationTest extends TestCase
             'status' => 'published',
         ]);
 
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
         $listener->handle(new AssignmentPublished($assignment));
 
         Notification::assertSentTo(
@@ -164,7 +164,7 @@ class NewAssignmentNotificationTest extends TestCase
             'due_at' => now()->addDays(4),
         ]);
 
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
         $listener->handle(new AssignmentPublished($assignment));
 
         $this->assertDatabaseHas('notifications', [
@@ -180,9 +180,38 @@ class NewAssignmentNotificationTest extends TestCase
         $this->assertSame('Subnetting IPv4', $notificationData['title']);
     }
 
+    public function test_queued_assignment_notification_is_processed_by_database_worker(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id, 'name' => 'Jaringan Komputer']);
+        $student = User::factory()->create();
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+            'title' => 'Tugas Queue',
+            'status' => 'published',
+        ]);
+
+        AssignmentPublished::dispatch($assignment);
+
+        $this->assertDatabaseCount('jobs', 1);
+        $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true])
+            ->assertExitCode(0);
+
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $student->id,
+            'notifiable_type' => User::class,
+            'type' => NewAssignmentNotification::class,
+        ]);
+    }
+
     public function test_listener_queue_configuration_and_failed_method(): void
     {
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
 
         $this->assertInstanceOf(ShouldQueue::class, $listener);
         $this->assertSame(3, $listener->tries);
@@ -196,7 +225,7 @@ class NewAssignmentNotificationTest extends TestCase
                     && $context['message'] === 'Network timeout';
             });
 
-        $assignment = new Assignment();
+        $assignment = new Assignment;
         $assignment->id = 123;
         $event = new AssignmentPublished($assignment);
 

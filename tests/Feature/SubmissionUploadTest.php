@@ -20,6 +20,7 @@ class SubmissionUploadTest extends TestCase
     public function test_submission_upload_stores_in_private_disk_with_random_name_and_validates_mimes_and_size(): void
     {
         Storage::fake('local');
+        Storage::fake('public');
 
         $lecturer = User::factory()->dosen()->create();
         $student = User::factory()->create();
@@ -38,6 +39,11 @@ class SubmissionUploadTest extends TestCase
             ->postJson("/api/v1/assignments/{$assignment->id}/submissions", [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['file']);
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+        ]);
+        $this->assertSame([], Storage::disk('local')->allFiles());
 
         // 2. Validasi: ekstensi / mimes harus pdf/doc/docx (tolak file .php atau .txt)
         $this->actingAs($student, 'sanctum')
@@ -46,6 +52,11 @@ class SubmissionUploadTest extends TestCase
             ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['file']);
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+        ]);
+        $this->assertSame([], Storage::disk('local')->allFiles());
 
         // 3. Validasi: file melebihi 5 MB (5120 KB) ditolak
         $this->actingAs($student, 'sanctum')
@@ -54,6 +65,11 @@ class SubmissionUploadTest extends TestCase
             ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['file']);
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+        ]);
+        $this->assertSame([], Storage::disk('local')->allFiles());
 
         // 4. File valid (PDF, <= 5MB) berhasil disimpan di disk privat dengan nama fisik acak
         $response = $this->actingAs($student, 'sanctum')
@@ -75,6 +91,64 @@ class SubmissionUploadTest extends TestCase
         Storage::disk('local')->assertExists($submission->file_path);
         // Pastikan TIDAK disimpan di public
         Storage::disk('public')->assertMissing($submission->file_path);
+    }
+
+    public function test_submission_after_deadline_is_rejected_when_allow_late_is_false(): void
+    {
+        Storage::fake('local');
+
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id, 'status' => 'active']);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'status' => 'published',
+            'due_at' => now()->subHour(),
+            'allow_late' => false,
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->post("/api/v1/assignments/{$assignment->id}/submissions", [
+                'file' => UploadedFile::fake()->create('terlambat.pdf', 50, 'application/pdf'),
+            ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['file']);
+
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+        ]);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_student_who_is_not_enrolled_cannot_submit(): void
+    {
+        Storage::fake('local');
+
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id, 'status' => 'active']);
+
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'status' => 'published',
+            'due_at' => now()->addDay(),
+            'allow_late' => false,
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->post("/api/v1/assignments/{$assignment->id}/submissions", [
+                'file' => UploadedFile::fake()->create('bukan-peserta.pdf', 50, 'application/pdf'),
+            ], ['Accept' => 'application/json'])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+        ]);
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
     public function test_resubmission_uses_update_or_create_and_removes_old_file(): void
@@ -146,6 +220,59 @@ class SubmissionUploadTest extends TestCase
             ], ['Accept' => 'application/json'])
             ->assertCreated()
             ->assertJsonPath('data.is_late', true);
+    }
+
+    public function test_twenty_student_integration_records_fifteen_on_time_three_late_and_two_missing(): void
+    {
+        Storage::fake('local');
+
+        $lecturer = User::factory()->dosen()->create();
+        $students = User::factory()->count(20)->create();
+        $course = Course::factory()->create([
+            'lecturer_id' => $lecturer->id,
+            'status' => 'active',
+        ]);
+        $course->students()->attach($students->modelKeys(), ['enrolled_at' => now()]);
+
+        $dueAt = now()->addHour();
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+            'status' => 'published',
+            'due_at' => $dueAt,
+            'allow_late' => true,
+        ]);
+
+        foreach ($students->take(15) as $student) {
+            $this->actingAs($student, 'sanctum')
+                ->post("/api/v1/assignments/{$assignment->id}/submissions", [
+                    'file' => UploadedFile::fake()->create('tepat-waktu.pdf', 50, 'application/pdf'),
+                ], ['Accept' => 'application/json'])
+                ->assertCreated()
+                ->assertJsonPath('data.is_late', false);
+        }
+
+        $this->travelTo($dueAt->copy()->addSecond());
+
+        foreach ($students->slice(15, 3) as $student) {
+            $this->actingAs($student, 'sanctum')
+                ->post("/api/v1/assignments/{$assignment->id}/submissions", [
+                    'file' => UploadedFile::fake()->create('terlambat.pdf', 50, 'application/pdf'),
+                ], ['Accept' => 'application/json'])
+                ->assertCreated()
+                ->assertJsonPath('data.is_late', true);
+        }
+
+        $assignmentSubmissions = Submission::where('assignment_id', $assignment->id);
+        $this->assertSame(18, (clone $assignmentSubmissions)->count());
+        $this->assertSame(15, (clone $assignmentSubmissions)->where('is_late', false)->count());
+        $this->assertSame(3, (clone $assignmentSubmissions)->where('is_late', true)->count());
+
+        $submittedStudentIds = (clone $assignmentSubmissions)->pluck('user_id');
+        $this->assertSame(
+            2,
+            $course->students()->whereNotIn('users.id', $submittedStudentIds)->count(),
+        );
     }
 
     public function test_download_endpoint_authorizes_via_policy_and_serves_from_private_disk(): void
@@ -296,4 +423,3 @@ class SubmissionUploadTest extends TestCase
         $this->assertEquals('jawaban_awal.pdf', $submission->fresh()->original_name);
     }
 }
-

@@ -139,6 +139,25 @@ class ApiContractTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
     }
 
+    public function test_admin_lecturer_and_student_can_authenticate(): void
+    {
+        $users = [
+            User::factory()->admin()->create(),
+            User::factory()->dosen()->create(),
+            User::factory()->create(['role' => 'mahasiswa']),
+        ];
+
+        foreach ($users as $user) {
+            $this->postJson('/api/v1/auth/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ])->assertOk()
+                ->assertJsonPath('data.user.role', $user->role);
+
+            Auth::forgetGuards();
+        }
+    }
+
     public function test_course_collections_are_scoped_and_include_counts_and_lecturer(): void
     {
         $lecturer = User::factory()->dosen()->create();
@@ -546,20 +565,19 @@ class ApiContractTest extends TestCase
         $this->assertDatabaseHas('assignments', ['id' => $assignmentId]);
     }
 
-    
     public function test_my_submissions_are_scoped_and_permissions_use_batched_relations(): void
     {
-    	$lecturer = User::factory()->dosen()->create();
-    	$student = User::factory()->create();
-    	$otherStudent = User::factory()->create();
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->create();
+        $otherStudent = User::factory()->create();
 
-    	$courses = collect([
+        $courses = collect([
             $this->createCourse($lecturer, 'API302'),
             $this->createCourse($lecturer, 'API304'),
             $this->createCourse($lecturer, 'API305'),
-   	]);
+        ]);
 
-    	foreach ($courses as $course) {
+        foreach ($courses as $course) {
             $course->students()->attach(
                 [$student->id, $otherStudent->id],
                 ['enrolled_at' => now()]
