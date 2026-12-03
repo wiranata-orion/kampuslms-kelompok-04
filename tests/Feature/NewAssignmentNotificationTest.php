@@ -76,7 +76,7 @@ class NewAssignmentNotificationTest extends TestCase
             'status' => 'draft',
         ]);
 
-        (new SendNewAssignmentNotifications())->handle(new AssignmentPublished($assignment));
+        (new SendNewAssignmentNotifications)->handle(new AssignmentPublished($assignment));
 
         Notification::assertNothingSent();
     }
@@ -102,7 +102,7 @@ class NewAssignmentNotificationTest extends TestCase
             'status' => 'published',
         ]);
 
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
         $listener->handle(new AssignmentPublished($assignment));
 
         Notification::assertSentTo(
@@ -164,7 +164,7 @@ class NewAssignmentNotificationTest extends TestCase
             'due_at' => now()->addDays(4),
         ]);
 
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
         $listener->handle(new AssignmentPublished($assignment));
 
         $this->assertDatabaseHas('notifications', [
@@ -211,7 +211,7 @@ class NewAssignmentNotificationTest extends TestCase
 
     public function test_listener_queue_configuration_and_failed_method(): void
     {
-        $listener = new SendNewAssignmentNotifications();
+        $listener = new SendNewAssignmentNotifications;
 
         $this->assertInstanceOf(ShouldQueue::class, $listener);
         $this->assertSame(3, $listener->tries);
@@ -225,7 +225,7 @@ class NewAssignmentNotificationTest extends TestCase
                     && $context['message'] === 'Network timeout';
             });
 
-        $assignment = new Assignment();
+        $assignment = new Assignment;
         $assignment->id = 123;
         $event = new AssignmentPublished($assignment);
 
