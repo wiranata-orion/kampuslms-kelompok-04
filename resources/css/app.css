@@ -811,3 +811,121 @@ body { background: var(--dashboard-canvas); color: var(--ink); }
     #app .dashboard-page [data-reveal] { transform: none; opacity: 1; }
     #app .dashboard-page .dashboard-stagger > * { transform: none; opacity: 1; }
 }
+
+#app .app-shell.admin-ui .page-heading {
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+#app .app-shell.admin-ui .page-heading h1 {
+    margin: 4px 0;
+    font-size: clamp(1.9rem, 3vw, 2.45rem);
+    letter-spacing: -.04em;
+}
+#app .app-shell.admin-ui .page-heading .eyebrow { color: var(--blue-deep); }
+#app .app-shell.admin-ui .panel {
+    padding: clamp(20px, 2.8vw, 32px);
+    border-color: var(--dashboard-line);
+    border-radius: 20px;
+    background: var(--dashboard-card);
+    color: var(--dashboard-ink);
+    box-shadow: var(--shadow);
+}
+#app .app-shell.admin-ui .panel > h2 { color: var(--dashboard-ink); letter-spacing: -.025em; }
+#app .app-shell.admin-ui .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, .75fr) max-content max-content;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+#app .app-shell.admin-ui .toolbar input,
+#app .app-shell.admin-ui .toolbar select {
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-color: var(--dashboard-line);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    color: var(--dashboard-ink);
+}
+#app .app-shell.admin-ui .field label,
+#app .app-shell.admin-ui label { color: var(--dashboard-ink); }
+#app .app-shell.admin-ui .field input,
+#app .app-shell.admin-ui .field textarea,
+#app .app-shell.admin-ui .field select,
+#app .app-shell.admin-ui input:not([type='checkbox']),
+#app .app-shell.admin-ui select,
+#app .app-shell.admin-ui textarea {
+    border-color: var(--dashboard-line);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    color: var(--dashboard-ink);
+}
+#app .app-shell.admin-ui input:focus,
+#app .app-shell.admin-ui select:focus,
+#app .app-shell.admin-ui textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent);
+}
+#app .app-shell.admin-ui .table-wrap {
+    overflow-x: auto;
+    border-color: var(--dashboard-line);
+    border-radius: 17px;
+    background: var(--dashboard-card);
+}
+#app .app-shell.admin-ui table {
+    background: var(--dashboard-card);
+    color: var(--dashboard-ink);
+}
+#app .app-shell.admin-ui th {
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--dashboard-card) 91%, var(--blue) 9%);
+    color: var(--dashboard-muted);
+    font-size: .72rem;
+    letter-spacing: .07em;
+}
+#app .app-shell.admin-ui td {
+    padding: 14px 16px;
+    border-color: var(--dashboard-line);
+    overflow-wrap: anywhere;
+}
+#app .app-shell.admin-ui tbody tr:hover { background: color-mix(in srgb, var(--dashboard-card) 94%, var(--blue) 6%); }
+#app .app-shell.admin-ui .pill {
+    border-color: color-mix(in srgb, var(--blue) 23%, transparent);
+    background: color-mix(in srgb, var(--dashboard-card) 84%, var(--blue) 16%);
+    color: var(--blue-deep);
+}
+#app .app-shell.admin-ui .empty {
+    padding: clamp(28px, 4vw, 44px) 22px;
+    border: 1px dashed var(--dashboard-line);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--dashboard-card) 94%, var(--blue) 6%);
+    color: var(--dashboard-muted);
+}
+#app .app-shell.admin-ui .empty h2 { color: var(--dashboard-ink); }
+#app .app-shell.admin-ui .notice,
+#app .app-shell.admin-ui .enrollment,
+#app .app-shell.admin-ui .grade-summary {
+    border-color: var(--dashboard-line);
+    border-radius: 17px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--blue) 12%, var(--dashboard-card)), color-mix(in srgb, var(--pink) 10%, var(--dashboard-card)));
+}
+#app .app-shell.admin-ui .pagination {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    color: var(--dashboard-muted);
+}
+#app .app-shell.admin-ui .text-button {
+    border-radius: 9px;
+    color: var(--danger);
+}
+
+@media (max-width: 760px) {
+    #app .app-shell.admin-ui .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+    #app .app-shell.admin-ui .page-heading { align-items: flex-start; }
+    #app .app-shell.admin-ui .toolbar { grid-template-columns: 1fr; }
+    #app .app-shell.admin-ui .panel { padding: 19px; }
+}
