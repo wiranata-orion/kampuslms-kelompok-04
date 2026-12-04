@@ -10,7 +10,7 @@ const cancelTo = computed(() => page.mode.value === 'edit' ? `/courses/${page.da
 </script>
 
 <template>
-    <PageFrame :title="title" subtitle="Lengkapi identitas kelas dan tentukan dosen pengampunya." :loading="page.loading.value" :error="page.error.value">
+    <PageFrame :title="title" subtitle="Lengkapi identitas mata kuliah dan pilih dosen pengampu." :loading="page.loading.value" :error="page.error.value">
         <ResourceForm :fields="page.fields.value" :model="page.form" :field-errors="page.fieldErrors" :busy="page.loading.value" :cancel-to="cancelTo" submit-label="Simpan mata kuliah" @submit="page.submit" />
     </PageFrame>
 </template>

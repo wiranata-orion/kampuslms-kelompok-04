@@ -19,8 +19,16 @@ class CourseEnrollmentController extends Controller
     public function candidates(Request $request, Course $course): JsonResponse
     {
         Gate::authorize('manageEnrollment', $course);
+        $validated = $request->validate([
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
         $students = User::where('role', 'mahasiswa')
             ->whereDoesntHave('courses', fn ($query) => $query->whereKey($course->id))
+            ->when($search !== '', fn ($query) => $query->where(
+                fn ($query) => $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('nim_nip', 'like', "%{$search}%"),
+            ))
             ->orderBy('name')
             ->get();
 
@@ -35,7 +43,18 @@ class CourseEnrollmentController extends Controller
     public function students(Request $request, Course $course): JsonResponse
     {
         Gate::authorize('manageEnrollment', $course);
-        $students = $course->students()->orderBy('name')->orderBy('users.id')->paginate(20);
+        $validated = $request->validate([
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $students = $course->students()
+            ->when($search !== '', fn ($query) => $query->where(
+                fn ($query) => $query->where('users.name', 'like', "%{$search}%")
+                    ->orWhere('users.nim_nip', 'like', "%{$search}%"),
+            ))
+            ->orderBy('name')
+            ->orderBy('users.id')
+            ->paginate(20);
 
         return ApiResponse::collection($students, UserResource::class, $request);
     }
@@ -52,7 +71,7 @@ class CourseEnrollmentController extends Controller
 
     public function destroy(Request $request, Course $course, User $user): JsonResponse
     {
-        Gate::authorize('manageEnrollment', $course);
+        Gate::authorize('removeEnrollment', $course);
         abort_unless($user->role === 'mahasiswa', 404);
         $course->students()->detach($user->id);
         DashboardCache::forgetStudent($user->id);

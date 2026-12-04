@@ -22,10 +22,12 @@ function studentSubmissionLabel(assignment) {
     <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-assignment-list'] : []">
     <PageFrame title="Tugas mata kuliah" :subtitle="page.data.value?.name" :loading="page.loading.value" keep-content-while-loading :error="page.error.value">
         <template #actions>
-            <RouterLink v-if="page.data.value" class="button button-quiet" :to="`/courses/${page.data.value.id}`">
-                <svg v-if="page.user.value?.role === 'mahasiswa'" class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                Kembali ke detail
-            </RouterLink>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink v-if="page.data.value" class="button button-quiet" aria-label="Kembali" :to="`/courses/${page.data.value.id}`">
+                    <svg v-if="page.user.value?.role === 'mahasiswa'" class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                    Kembali
+                </RouterLink>
+            </Teleport>
             <RouterLink v-if="page.data.value && ['admin', 'dosen'].includes(page.user.value?.role)" class="button" :to="`/courses/${page.data.value.id}/assignments/create`">Buat tugas</RouterLink>
         </template>
         <section class="panel">
@@ -42,7 +44,7 @@ function studentSubmissionLabel(assignment) {
                     <td v-if="page.user.value?.role !== 'mahasiswa'" class="row-actions"><RouterLink :to="`/assignments/${assignment.id}`">Detail</RouterLink><RouterLink v-if="assignment.permissions?.can_update" :to="`/assignments/${assignment.id}/edit`">Edit</RouterLink><button v-if="assignment.permissions?.can_delete" class="text-button" @click="page.remove('assignments', assignment)">Hapus</button></td>
                 </tr>
             </tbody></table></div>
-            <div v-else class="empty"><h2>Belum ada tugas</h2><p>Tugas yang dibuat untuk kelas ini akan muncul di sini.</p></div>
+            <div v-else class="empty"><h2>Belum ada tugas</h2><p>Tugas yang dibuat untuk mata kuliah ini akan muncul di sini.</p></div>
             <nav class="pagination" aria-label="Pagination tugas">
                 <button class="button button-quiet" :disabled="page.loading.value || page.pagination.value.current_page <= 1" @click="page.goToPage(page.pagination.value.current_page - 1)">Sebelumnya</button>
                 <span aria-current="page">Halaman {{ page.pagination.value.current_page }} dari {{ page.pagination.value.last_page }} · {{ page.pagination.value.total }} data</span>

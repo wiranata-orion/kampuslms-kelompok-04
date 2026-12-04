@@ -1,5 +1,5 @@
 <template>
-    <div class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-open': mobileNavOpen }">
+    <div class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-open': mobileNavOpen, 'has-user': Boolean(user), 'admin-ui': user?.role === 'admin', 'lecturer-ui': user?.role === 'dosen' }">
         <Transition name="nav-scrim">
             <button
                 v-if="mobileNavOpen"
@@ -10,36 +10,38 @@
             />
         </Transition>
 
-        <aside v-if="user" v-show="!isMobileViewport || mobileNavOpen" class="sidebar" :class="{ 'student-sidebar': user.role === 'mahasiswa' }" :style="sidebarStyle" :aria-hidden="isMobileViewport && !mobileNavOpen" :inert="isMobileViewport && !mobileNavOpen" aria-label="Navigasi utama">
+        <aside v-if="user" class="sidebar" :style="sidebarStyle" aria-label="Navigasi utama">
             <div class="sidebar-head">
                 <RouterLink class="brand" to="/dashboard" aria-label="LaciKampus, dashboard">
                     <span class="brand-mark">L</span>
-                    <span class="brand-copy"><strong>LaciKampus</strong><small>Learning Management System</small></span>
+                    <span class="brand-copy"><strong>LaciKampus</strong><small>Sistem pembelajaran kampus</small></span>
                 </RouterLink>
-                <button
-                    v-if="user.role === 'mahasiswa'"
-                    class="sidebar-toggle student-sidebar-toggle"
-                    type="button"
-                    :aria-label="sidebarCollapsed ? 'Buka sidebar' : 'Ciutkan sidebar'"
-                    :aria-expanded="!sidebarCollapsed"
-                    :title="sidebarCollapsed ? 'Buka navigasi' : 'Ciutkan navigasi'"
-                    @click="toggleSidebar"
-                >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path :d="sidebarCollapsed ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'" />
-                    </svg>
-                </button>
             </div>
 
             <p class="sidebar-caption">MENU UTAMA</p>
             <nav class="sidebar-nav">
+                <button
+                    class="sidebar-link sidebar-menu-toggle"
+                    type="button"
+                    :aria-label="isNavigationOpen ? 'Kecilkan sidebar' : 'Buka sidebar'"
+                    :aria-expanded="isNavigationOpen"
+                    :title="isNavigationOpen ? 'Kecilkan navigasi' : 'Buka navigasi'"
+                    @click="toggleSidebar"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path :d="isNavigationOpen ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'" />
+                    </svg>
+                    <span class="sidebar-link-label">{{ isNavigationOpen ? 'Kecilkan sidebar' : 'Buka sidebar' }}</span>
+                </button>
                 <RouterLink
                     v-for="item in navigation"
                     :key="item.to"
                     :to="item.to"
                     class="sidebar-link"
-                    :class="{ 'is-current': isCurrent(item.to) }"
-                    :title="sidebarCollapsed ? item.label : undefined"
+                    :class="{ 'is-current': isCurrent(item.to), 'sidebar-home-link': item.icon === 'home' }"
+                    :title="sidebarCollapsed || (isMobileViewport && !mobileNavOpen) ? item.label : undefined"
+                    :aria-label="item.label"
+                    v-show="!isMobileViewport || mobileNavOpen || item.icon === 'home'"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <template v-if="item.icon === 'home'">
@@ -81,28 +83,16 @@
         </aside>
 
         <main class="app-main">
-            <header v-if="user" class="topbar">
+            <header class="topbar">
                 <div class="topbar-leading">
-                    <button
-                        v-if="user.role !== 'mahasiswa' || isMobileViewport"
-                        class="sidebar-toggle"
-                        type="button"
-                        :aria-label="isNavigationOpen ? 'Ciutkan sidebar' : 'Buka sidebar'"
-                        :aria-expanded="isNavigationOpen"
-                        title="Ciutkan atau buka navigasi"
-                        @click="toggleSidebar"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path :d="isNavigationOpen ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'" />
-                        </svg>
-                    </button>
+                    <div id="topbar-back-slot" class="topbar-back-slot"></div>
                     <div class="topbar-context">
                         <span class="topbar-kicker">LaciKampus</span>
                         <strong>{{ currentPageTitle }}</strong>
                     </div>
                 </div>
 
-                <div class="topbar-actions">
+                <div v-if="user" class="topbar-actions">
                     <div class="notif-menu-container" ref="notifDropdownRef">
                         <button
                             class="header-icon-button notif-bell-btn"
@@ -147,10 +137,10 @@
                                             <span v-if="!item.read_at" class="notif-card-indicator" />
                                             <div class="notif-card-content">
                                                 <div class="notif-card-top">
-                                                    <h4 class="notif-card-title">{{ item.data?.title ?? item.data?.judul ?? 'Pemberitahuan' }}</h4>
+                                                    <h4 class="notif-card-title">{{ item.data?.title ?? item.data?.judul ?? 'Notifikasi' }}</h4>
                                                     <span class="notif-card-time">{{ formatTime(item.created_at) }}</span>
                                                 </div>
-                                                <p class="notif-card-message">{{ item.data?.message ?? item.data?.pesan ?? 'Ada pembaruan aktivitas.' }}</p>
+                                                <p class="notif-card-message">{{ item.data?.message ?? item.data?.pesan ?? 'Ada pembaruan pada akun Anda.' }}</p>
                                                 <button v-if="!item.read_at" class="notif-item-read-action" type="button" @click.stop="markAsRead(item)">Tandai dibaca</button>
                                             </div>
                                         </article>
@@ -225,10 +215,9 @@ const navigation = computed(() => {
             { to: '/users', label: 'Pengguna', icon: 'users' },
         );
     } else {
-        items.push({ to: '/my/courses', label: 'Kelas saya', icon: 'courses' });
+        items.push({ to: '/my/courses', label: 'Mata kuliah saya', icon: 'courses' });
         if (user.value?.role === 'mahasiswa') {
             items.push(
-                { to: '/my/submissions', label: 'Pengumpulan', icon: 'assignments' },
                 { to: '/my/grade-summary', label: 'Rekap Nilai', icon: 'grades' },
             );
         }
@@ -242,8 +231,8 @@ const navigation = computed(() => {
 
 const roleLabel = computed(() => ({
     mahasiswa: 'Mahasiswa',
-    dosen: 'Dosen pengajar',
-    admin: 'Administrator',
+    dosen: 'Dosen',
+    admin: 'Admin',
 }[user.value?.role] ?? 'Pengguna'));
 
 const initials = computed(() => (user.value?.name ?? 'L')
@@ -257,7 +246,7 @@ const initials = computed(() => (user.value?.name ?? 'L')
 const currentPageTitle = computed(() => {
     const titles = {
         dashboard: 'Dashboard',
-        'my-courses': 'Kelas saya',
+        'my-courses': 'Mata kuliah saya',
         courses: 'Mata kuliah',
         'my-submissions': 'Pengumpulan saya',
         'my-grade-summary': 'Rekap Nilai',
@@ -265,7 +254,7 @@ const currentPageTitle = computed(() => {
         settings: 'Pengaturan',
         users: 'Pengguna',
     };
-    return titles[route.name] ?? 'Ruang belajar';
+    return titles[route.name] ?? 'LaciKampus';
 });
 
 const isNavigationOpen = computed(() => isMobileViewport.value

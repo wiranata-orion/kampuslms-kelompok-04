@@ -25,10 +25,12 @@ function goBack() {
     <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-assignment-detail'] : []">
     <PageFrame :title="page.data.value?.title ?? 'Detail tugas'" :subtitle="page.data.value ? (page.user.value?.role === 'mahasiswa' ? `${page.data.value.course?.name ?? ''} · ${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}` : `${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}`) : ''" :loading="page.loading.value" :error="page.error.value">
         <template #actions>
-            <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" @click="goBack">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                Kembali ke tugas
-            </button>
+            <Teleport defer to="#topbar-back-slot">
+                <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" aria-label="Kembali" @click="goBack">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                    Kembali
+                </button>
+            </Teleport>
             <RouterLink v-if="page.data.value?.permissions?.can_update" class="button button-quiet" :to="`/assignments/${page.data.value.id}/edit`">Edit tugas</RouterLink>
             <RouterLink v-if="page.user.value?.role === 'dosen' && page.data.value" class="button" :to="`/assignments/${page.data.value.id}/submissions`">Lihat pengumpulan</RouterLink>
         </template>
@@ -58,7 +60,7 @@ function goBack() {
                 <details v-else class="resubmit-box">
                     <summary class="button button-quiet">Kumpulkan Ulang / Revisi Tugas</summary>
                     <form class="submit-form" @submit.prevent="page.submitAssignment(file, note)">
-                        <p v-if="page.error.value" class="error-msg" role="alert">{{ page.error.value }}</p>
+                        <p v-if="page.submissionError.value" class="error-msg" role="alert">{{ page.submissionError.value }}</p>
                         <label for="resubmission-file">Pilih Berkas Revisi (PDF, DOC, DOCX maks. 5 MB)</label>
                         <input id="resubmission-file" type="file" accept=".pdf,.doc,.docx" required @change="file = $event.target.files?.[0] ?? null">
                         <label for="resubmission-note">Catatan Tambahan untuk Dosen</label>
@@ -69,7 +71,7 @@ function goBack() {
             </div>
             <form v-else-if="page.user.value?.role === 'mahasiswa' && page.data.value.status === 'published'" class="submit-form" @submit.prevent="page.submitAssignment(file, note)">
                 <h2>Kumpulkan tugas</h2>
-                <p v-if="page.error.value" class="error-msg" role="alert">{{ page.error.value }}</p>
+                <p v-if="page.submissionError.value" class="error-msg" role="alert">{{ page.submissionError.value }}</p>
                 <label for="submission-file">Berkas (PDF, DOC, DOCX maks. 5 MB)</label>
                 <input id="submission-file" type="file" accept=".pdf,.doc,.docx" required @change="file = $event.target.files?.[0] ?? null">
                 <label for="submission-note">Catatan untuk dosen</label>

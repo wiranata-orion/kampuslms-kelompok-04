@@ -23,7 +23,7 @@ function setFilter(value) {
 <template>
     <PageFrame 
         title="Notifikasi" 
-        subtitle="Kabar terbaru tentang kelas dan aktivitas belajarmu." 
+        subtitle="Notifikasi tentang mata kuliah dan aktivitas akun Anda."
         :loading="page.loading.value" 
         :error="page.error.value" 
         :pagination="page.pagination.value" 
@@ -76,8 +76,8 @@ function setFilter(value) {
                         <span v-else class="status-badge read-badge">Sudah dibaca</span>
                     </div>
 
-                    <h2 class="notice-title">{{ item.data?.title ?? item.data?.judul ?? 'Pembaruan Kampus' }}</h2>
-                    <p class="notice-message">{{ item.data?.message ?? item.data?.pesan ?? item.data?.body ?? 'Ada pembaruan baru untuk akunmu.' }}</p>
+                    <h2 class="notice-title">{{ item.data?.title ?? item.data?.judul ?? 'Pembaruan akun' }}</h2>
+                    <p class="notice-message">{{ item.data?.message ?? item.data?.pesan ?? item.data?.body ?? 'Ada pembaruan pada akun Anda.' }}</p>
 
                     <div class="notice-actions-row">
                         <a v-if="item.data?.url" :href="item.data.url" class="detail-link">
@@ -101,8 +101,8 @@ function setFilter(value) {
                         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                     </svg>
                 </div>
-                <h2>{{ filter === 'unread' ? 'Tidak ada notifikasi belum dibaca' : 'Semua tenang' }}</h2>
-                <p>{{ filter === 'unread' ? 'Seluruh pesan telah kamu baca.' : 'Notifikasi baru akan muncul di sini saat tersedia pembaruan.' }}</p>
+                <h2>{{ filter === 'unread' ? 'Tidak ada notifikasi yang belum dibaca' : 'Belum ada notifikasi' }}</h2>
+                <p>{{ filter === 'unread' ? 'Semua notifikasi sudah dibaca.' : 'Notifikasi akan tampil di sini saat tersedia.' }}</p>
             </div>
         </section>
     </PageFrame>

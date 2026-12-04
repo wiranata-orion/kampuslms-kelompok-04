@@ -10,7 +10,9 @@ const page = usePageData('submission-form');
     <PageFrame title="Perbarui pengumpulan" :subtitle="page.data.value?.assignment?.title" :loading="page.loading.value" :error="page.error.value">
         <div v-if="page.data.value?.is_graded || page.data.value?.grade" class="graded-block">
             <p class="blocked-msg">🔒 <strong>Pengumpulan telah dinilai oleh dosen.</strong> Anda tidak dapat mengubah atau mengunggah ulang tugas yang sudah dinilai.</p>
-            <RouterLink class="button" :to="`/submissions/${page.data.value?.id}`">Kembali ke Detail Pengumpulan</RouterLink>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink class="button" aria-label="Kembali" :to="`/submissions/${page.data.value?.id}`">Kembali</RouterLink>
+            </Teleport>
         </div>
         <template v-else>
             <p v-if="page.data.value" class="current-file">File saat ini: <strong>{{ page.data.value.original_name }}</strong> · dikumpulkan {{ page.data.value.submitted_at ? new Date(page.data.value.submitted_at).toLocaleString('id-ID') : '—' }}</p>

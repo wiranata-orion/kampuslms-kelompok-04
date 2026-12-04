@@ -27,19 +27,19 @@ const greeting = computed(() => {
 });
 const quickLinks = computed(() => user.value?.role === 'admin'
     ? [
-        { to: '/courses', title: 'Jelajahi mata kuliah', detail: 'Lihat katalog perkuliahan', icon: 'book', tone: 'blue' },
-        { to: '/users', title: 'Kelola pengguna', detail: 'Buka ruang administrasi', icon: 'users', tone: 'rose' },
-        { to: '/notifications', title: 'Pusat notifikasi', detail: 'Lihat kabar terbaru', icon: 'bell', tone: 'lavender' },
+        { to: '/courses', title: 'Mata kuliah', detail: 'Lihat dan kelola mata kuliah', icon: 'book', tone: 'blue' },
+        { to: '/users', title: 'Pengguna', detail: 'Lihat dan kelola akun', icon: 'users', tone: 'rose' },
+        { to: '/notifications', title: 'Notifikasi', detail: 'Lihat pembaruan akun', icon: 'bell', tone: 'lavender' },
     ]
     : [
-        { to: '/my/courses', title: 'Kelas saya', detail: 'Lanjutkan belajar di kelas', icon: 'book', tone: 'blue' },
+        { to: '/my/courses', title: 'Mata kuliah saya', detail: 'Lihat mata kuliah yang diikuti', icon: 'book', tone: 'blue' },
         ...(user.value?.role === 'mahasiswa'
             ? [
-                { to: '/my/submissions', title: 'Pengumpulan', detail: 'Periksa tugas yang dikirim', icon: 'assignments', tone: 'rose' },
-                { to: '/my/grade-summary', title: 'Ringkasan nilai', detail: 'Lihat hasil belajarmu', icon: 'grades', tone: 'lavender' },
+                { to: '/my/submissions', title: 'Pengumpulan', detail: 'Lihat status dan nilai tugas', icon: 'assignments', tone: 'rose' },
+                { to: '/my/grade-summary', title: 'Rekap nilai', detail: 'Lihat nilai yang dipublikasikan', icon: 'grades', tone: 'lavender' },
             ]
-            : [{ to: '/courses', title: 'Kelola kelas', detail: 'Buka mata kuliah', icon: 'book', tone: 'rose' }]),
-        { to: '/notifications', title: 'Pusat notifikasi', detail: 'Lihat kabar terbaru', icon: 'bell', tone: 'powder' },
+            : [{ to: '/courses', title: 'Kelola mata kuliah', detail: 'Buka daftar mata kuliah', icon: 'book', tone: 'rose' }]),
+        { to: '/notifications', title: 'Notifikasi', detail: 'Lihat pembaruan akun', icon: 'bell', tone: 'powder' },
     ]);
 
 function formatDue(value) {
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
 <template>
     <div v-if="page.loading.value && !page.data.value" class="dashboard-state" role="status">
         <span class="loading-orbit" aria-hidden="true"></span>
-        <p>Menyiapkan ruang belajarmu…</p>
+        <p>Memuat dashboard…</p>
     </div>
     <div v-else-if="page.error.value && !page.data.value" class="dashboard-state dashboard-state-error" role="alert">
         <p>{{ page.error.value }}</p>
@@ -186,19 +186,19 @@ onBeforeUnmount(() => {
             <span class="hero-sparkle sparkle-two" aria-hidden="true">✧</span>
             <span class="hero-sparkle sparkle-three" aria-hidden="true">✦</span>
             <div class="hero-content">
-                <span class="hero-label"><span class="hero-label-dot"></span> HARI INI, KAMU BISA</span>
+                <span class="hero-label"><span class="hero-label-dot"></span> DASHBOARD</span>
                 <h1>{{ greeting }},<br><span>{{ user?.name ?? 'Mahasiswa' }}.</span></h1>
-                <p>Setiap hal besar dimulai dari satu langkah kecil. Siap melanjutkan perjalanan belajarmu?</p>
+                <p>Lihat mata kuliah, tugas, notifikasi, dan aktivitas terbaru.</p>
                 <RouterLink class="button hero-button" to="/my/courses">
-                    Lanjutkan belajar <span aria-hidden="true">↗</span>
+                    Buka mata kuliah <span aria-hidden="true">↗</span>
                 </RouterLink>
             </div>
             <div class="hero-art" aria-hidden="true">
                 <div class="hero-art-ring ring-back"></div>
                 <div class="hero-art-ring ring-front"></div>
                 <div class="hero-art-center"><span>L</span><i></i></div>
-                <div class="hero-art-chip chip-top">belajar</div>
-                <div class="hero-art-chip chip-bottom">bertumbuh ✦</div>
+                <div class="hero-art-chip chip-top">MATA KULIAH</div>
+                <div class="hero-art-chip chip-bottom">TUGAS</div>
                 <span class="hero-art-dot dot-a"></span>
                 <span class="hero-art-dot dot-b"></span>
             </div>
@@ -208,9 +208,9 @@ onBeforeUnmount(() => {
         <section class="dashboard-section overview-section" data-reveal>
             <div class="section-heading">
                 <div>
-                    <span class="section-kicker">GAMBARAN BESAR</span>
-                    <h2>Perjalanan akademikmu</h2>
-                    <p>Semua yang sedang kamu bangun, dirangkum di satu tempat.</p>
+                    <span class="section-kicker">RINGKASAN</span>
+                    <h2>Ringkasan aktivitas</h2>
+                    <p>Data mata kuliah, tugas, dan aktivitas akun.</p>
                 </div>
                 <span class="section-index">02 <i>—</i> 06</span>
             </div>
@@ -220,29 +220,29 @@ onBeforeUnmount(() => {
                     <article class="overview-stat stat-blue glow-card">
                         <div class="stat-topline"><span>Mata kuliah terdaftar</span><span class="stat-symbol">↗</span></div>
                         <strong>{{ page.data.value.stats.total_courses ?? summary.active_courses }}</strong>
-                        <span class="stat-caption">mata kuliah yang kamu ikuti</span>
+                        <span class="stat-caption">mata kuliah yang Anda ikuti</span>
                         <span class="stat-decoration" aria-hidden="true">01</span>
                     </article>
                     <article class="overview-stat stat-rose glow-card">
                         <div class="stat-topline"><span>Perlu dikumpulkan</span><span class="stat-symbol">✳</span></div>
                         <strong>{{ summary.pending_assignments }}</strong>
-                        <span class="stat-caption">tugas tanpa pengumpulan</span>
+                        <span class="stat-caption">tugas yang belum dikumpulkan</span>
                         <span class="stat-decoration" aria-hidden="true">02</span>
                     </article>
                     <article class="overview-stat stat-lavender glow-card">
-                        <div class="stat-topline"><span>Sudah terkirim</span><span class="stat-symbol">✓</span></div>
+                        <div class="stat-topline"><span>Sudah dikumpulkan</span><span class="stat-symbol">✓</span></div>
                         <strong>{{ summary.submitted_assignments }}</strong>
-                        <span class="stat-caption">tugas yang telah kamu kumpulkan</span>
+                        <span class="stat-caption">tugas yang telah dikumpulkan</span>
                         <span class="stat-decoration" aria-hidden="true">03</span>
                     </article>
                 </div>
 
                 <article class="completion-panel glow-card">
                     <div class="completion-copy">
-                        <span class="completion-eyebrow">RITME BELAJARMU</span>
+                        <span class="completion-eyebrow">STATUS PENGUMPULAN</span>
                         <h3>{{ summary.active_assignments ? `${completion}%` : 'Mulai dari sini' }}</h3>
-                        <p v-if="summary.active_assignments">tugas aktif sudah kamu kumpulkan.</p>
-                        <p v-else>Belum ada tugas aktif untuk dirangkum. Nanti, kemajuanmu akan terlihat di sini.</p>
+                        <p v-if="summary.active_assignments">tugas aktif sudah dikumpulkan.</p>
+                        <p v-else>Belum ada tugas aktif.</p>
                     </div>
                     <div v-if="summary.active_assignments" class="completion-chart" role="img" :aria-label="`${completion}% tugas aktif telah dikumpulkan`">
                         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -261,13 +261,13 @@ onBeforeUnmount(() => {
                     <article v-for="(value, key, index) in page.data.value.stats" :key="key" class="overview-stat glow-card" :class="`stat-${['blue', 'rose', 'lavender'][index % 3]}`">
                         <div class="stat-topline"><span>{{ key.replaceAll('_', ' ') }}</span><span class="stat-symbol">✦</span></div>
                         <strong>{{ value }}</strong>
-                        <span class="stat-caption">ringkasan akunmu</span>
+                        <span class="stat-caption">ringkasan akun</span>
                     </article>
                 </div>
                 <article class="completion-panel completion-general glow-card">
-                    <span class="completion-eyebrow">LANJUTKAN LANGKAHMU</span>
-                    <h3>Ruang belajarmu siap.</h3>
-                    <p>Kelas dan aktivitas akademikmu menunggu untuk dijelajahi.</p>
+                    <span class="completion-eyebrow">AKTIVITAS AKADEMIK</span>
+                    <h3>Ringkasan akun</h3>
+                    <p>Data mata kuliah dan aktivitas akun tersedia di bagian berikut.</p>
                     <RouterLink class="text-link" :to="user?.role === 'admin' ? '/courses' : '/my/courses'">Buka mata kuliah <span aria-hidden="true">→</span></RouterLink>
                 </article>
             </div>
@@ -276,11 +276,11 @@ onBeforeUnmount(() => {
         <section class="dashboard-section courses-section" data-reveal>
             <div class="section-heading">
                 <div>
-                    <span class="section-kicker">TEMPAT KAMU BERTUMBUH</span>
-                    <h2>Kelas yang kamu ikuti<span class="heading-period">.</span></h2>
-                    <p>Ide baru, teman baru, dan kesempatan baru menunggumu di sini.</p>
+                    <span class="section-kicker">MATA KULIAH</span>
+                    <h2>Mata kuliah<span class="heading-period">.</span></h2>
+                    <p>Daftar mata kuliah yang terkait dengan akun Anda.</p>
                 </div>
-                <RouterLink class="section-link" to="/my/courses">Semua kelas <span aria-hidden="true">↗</span></RouterLink>
+                <RouterLink class="section-link" to="/my/courses">Semua mata kuliah <span aria-hidden="true">↗</span></RouterLink>
             </div>
 
             <div v-if="courses.length" class="course-showcase dashboard-stagger">
@@ -306,17 +306,17 @@ onBeforeUnmount(() => {
             </div>
             <div v-else class="section-empty course-empty">
                 <span class="empty-orbit" aria-hidden="true">✦</span>
-                <div><h3>Perjalanan kelasmu dimulai di sini.</h3><p>Kelas yang kamu ikuti akan tampil di ruang ini.</p></div>
-                <RouterLink class="button button-quiet" to="/courses">Jelajahi mata kuliah <span aria-hidden="true">↗</span></RouterLink>
+                <div><h3>Belum ada mata kuliah.</h3><p>Mata kuliah yang tersedia untuk akun Anda akan tampil di sini.</p></div>
+                <RouterLink class="button button-quiet" to="/courses">Lihat mata kuliah <span aria-hidden="true">↗</span></RouterLink>
             </div>
         </section>
 
         <section class="dashboard-section deadlines-section" data-reveal>
             <div class="section-heading">
                 <div>
-                    <span class="section-kicker">SEDIKIT DEMI SEDIKIT</span>
-                    <h2>Tugas & tenggat</h2>
-                    <p>Rencanakan waktumu, kerjakan dengan tenang.</p>
+                    <span class="section-kicker">TENGGAT TUGAS</span>
+                    <h2>Tugas dan tenggat</h2>
+                    <p>Pantau status tugas dan tanggal pengumpulan.</p>
                 </div>
                 <RouterLink v-if="user?.role === 'mahasiswa'" class="section-link" to="/my/submissions">Pengumpulan saya <span aria-hidden="true">↗</span></RouterLink>
             </div>
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
             </div>
             <div v-else class="section-empty deadlines-empty">
                 <span class="empty-orbit" aria-hidden="true">✓</span>
-                <div><h3>{{ summary?.active_assignments ? 'Semua tenggat terlewati untuk saat ini.' : 'Ruang tenggat masih lengang.' }}</h3><p>{{ summary?.active_assignments ? 'Cek kelasmu secara berkala untuk tugas berikutnya.' : 'Tugas baru dari kelasmu akan muncul di sini.' }}</p></div>
+                <div><h3>{{ summary?.active_assignments ? 'Tidak ada tenggat mendatang.' : 'Belum ada tugas aktif.' }}</h3><p>{{ summary?.active_assignments ? 'Periksa halaman tugas untuk melihat status pengumpulan.' : 'Tugas yang ditetapkan akan tampil di sini.' }}</p></div>
             </div>
         </section>
 
@@ -355,9 +355,9 @@ onBeforeUnmount(() => {
             <div class="activity-backdrop" aria-hidden="true"></div>
             <div class="section-heading">
                 <div>
-                    <span class="section-kicker">KABAR TERBARU</span>
-                    <h2>Yang baru di ruangmu</h2>
-                    <p>Pembaruan nyata dari kelas dan aktivitas akunmu.</p>
+                    <span class="section-kicker">NOTIFIKASI TERBARU</span>
+                    <h2>Aktivitas terbaru</h2>
+                    <p>Notifikasi mata kuliah dan aktivitas akun.</p>
                 </div>
                 <RouterLink class="section-link" to="/notifications">Semua aktivitas <span aria-hidden="true">↗</span></RouterLink>
             </div>
@@ -366,8 +366,8 @@ onBeforeUnmount(() => {
                 <article v-for="(item, index) in notifications" :key="item.id" class="activity-item dashboard-stagger">
                     <span class="timeline-marker" :class="{ 'marker-unread': !item.read_at }">{{ index === 0 ? '✦' : '' }}</span>
                     <div class="activity-copy">
-                        <div class="activity-meta"><span>{{ item.data?.title ?? item.data?.judul ?? 'Pembaruan Kampus' }}</span><time>{{ formatActivityTime(item.created_at) }}</time></div>
-                        <p>{{ item.data?.message ?? item.data?.pesan ?? item.data?.body ?? 'Ada pembaruan baru untuk akunmu.' }}</p>
+                        <div class="activity-meta"><span>{{ item.data?.title ?? item.data?.judul ?? 'Pembaruan akun' }}</span><time>{{ formatActivityTime(item.created_at) }}</time></div>
+                        <p>{{ item.data?.message ?? item.data?.pesan ?? item.data?.body ?? 'Ada pembaruan pada akun Anda.' }}</p>
                     </div>
                     <span v-if="!item.read_at" class="activity-unread">BARU</span>
                     <RouterLink v-if="item.data?.url?.startsWith('/')" :to="item.data.url" class="activity-arrow" aria-label="Buka detail">↗</RouterLink>
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
             </div>
             <div v-else class="activity-empty">
                 <span class="activity-empty-icon" aria-hidden="true">✧</span>
-                <div><h3>Semua kabar sudah sampai.</h3><p>Notifikasi terbaru tentang kelas dan aktivitasmu akan muncul di sini.</p></div>
+                <div><h3>Belum ada notifikasi.</h3><p>Notifikasi akan tampil di sini saat tersedia.</p></div>
             </div>
 
             <div v-if="user?.role === 'mahasiswa'" class="submission-activity">
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div v-else class="activity-empty submission-empty">
                     <span class="activity-empty-icon" aria-hidden="true">✧</span>
-                    <div><h3>Belum ada aktivitas pengumpulan.</h3><p>Pengumpulan tugasmu akan muncul di sini.</p></div>
+                    <div><h3>Belum ada pengumpulan tugas.</h3><p>Pengumpulan tugas akan tampil di sini.</p></div>
                 </div>
             </div>
         </section>
@@ -413,9 +413,9 @@ onBeforeUnmount(() => {
         <section class="dashboard-section shortcuts-section" data-reveal>
             <div class="shortcuts-heading">
                 <div>
-                    <span class="section-kicker">SELALU DEKAT</span>
-                    <h2>Langkah berikutnya?</h2>
-                    <p>Semua pintasan penting, tinggal satu sentuhan.</p>
+                    <span class="section-kicker">AKSES CEPAT</span>
+                    <h2>Pintasan</h2>
+                    <p>Buka halaman yang sering digunakan.</p>
                 </div>
                 <span class="shortcuts-spark" aria-hidden="true">✳</span>
             </div>
@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
                     <span class="shortcut-arrow" aria-hidden="true">↗</span>
                 </RouterLink>
             </div>
-            <div class="dashboard-footer"><span>LaciKampus</span><span>Ruang untuk belajar, tumbuh, dan melangkah.</span><span>06 <i>—</i> 06</span></div>
+            <div class="dashboard-footer"><span>LaciKampus</span><span>Sistem pembelajaran kampus.</span><span>06 <i>—</i> 06</span></div>
         </section>
     </div>
 </template>

@@ -99,7 +99,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <PageFrame title="Pengaturan Akun" subtitle="Kelola profil akun dan keamanan kata sandi Anda" :loading="loading" :error="error">
+    <PageFrame title="Pengaturan akun" subtitle="Kelola profil dan kata sandi akun Anda." :loading="loading" :error="error">
         <div v-if="user" class="settings-grid">
             <!-- Profil Card -->
             <section class="panel profile-card">
@@ -135,7 +135,7 @@ onMounted(() => {
                     <div class="icon-wrap">🔒</div>
                     <div>
                         <h3>Keamanan & Kata Sandi</h3>
-                        <p class="muted">Perbarui kata sandi akun Anda secara berkala untuk menjaga keamanan.</p>
+                        <p class="muted">Ganti kata sandi untuk menjaga keamanan akun.</p>
                     </div>
                 </div>
 
@@ -149,9 +149,9 @@ onMounted(() => {
 
                 <!-- Tombol Buka Reset Password -->
                 <div v-if="!showResetForm" class="security-action">
-                    <p class="desc">Ingin memperbarui kata sandi akun Anda?</p>
+                    <p class="desc">Perbarui kata sandi akun.</p>
                     <button class="button" type="button" @click="openResetPassword">
-                        Reset Kata Sandi
+                        Ganti kata sandi
                     </button>
                 </div>
 

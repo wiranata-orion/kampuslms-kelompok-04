@@ -6,9 +6,11 @@ const route = useRoute();
 
 <template>
     <section class="panel">
-        <span class="eyebrow">Akses terbatas</span><h1>403</h1><h2>Kamu belum bisa masuk ke halaman ini</h2>
-        <p>{{ route.query.message || 'Halaman ini hanya tersedia untuk akun dengan izin yang sesuai.' }}</p>
-        <RouterLink class="button" to="/dashboard">Kembali ke beranda</RouterLink>
+        <span class="eyebrow">Akses ditolak</span><h1>403</h1><h2>Anda tidak memiliki izin untuk membuka halaman ini</h2>
+        <p>{{ route.query.message || 'Gunakan akun dengan izin yang sesuai.' }}</p>
+        <Teleport defer to="#topbar-back-slot">
+            <RouterLink class="button" aria-label="Kembali" to="/dashboard">Kembali</RouterLink>
+        </Teleport>
     </section>
 </template>
 

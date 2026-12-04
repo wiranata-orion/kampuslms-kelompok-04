@@ -230,7 +230,9 @@ onMounted(initialize);
         :error="error"
     >
         <template #actions>
-            <RouterLink v-if="course" class="button button-quiet" :to="`/courses/${course.id}`">Kembali ke mata kuliah</RouterLink>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink v-if="course" class="button button-quiet" aria-label="Kembali" :to="`/courses/${course.id}`">Kembali</RouterLink>
+            </Teleport>
         </template>
 
         <p v-if="message" class="notice" role="status">{{ message }}</p>

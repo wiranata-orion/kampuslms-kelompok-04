@@ -17,7 +17,7 @@ defineEmits(['page', 'page-group']);
 <template>
     <section>
         <header class="page-heading">
-            <div><span class="eyebrow">KampusLMS</span><h1>{{ title }}</h1><p v-if="subtitle" class="muted">{{ subtitle }}</p></div>
+            <div><span class="eyebrow">LaciKampus</span><h1>{{ title }}</h1><p v-if="subtitle" class="muted">{{ subtitle }}</p></div>
             <div class="actions"><slot name="actions" /></div>
         </header>
         <p v-if="error" class="error" role="alert">{{ error }}</p>

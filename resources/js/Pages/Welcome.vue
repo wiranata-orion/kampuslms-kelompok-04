@@ -1,8 +1,8 @@
 <template>
     <section class="panel">
-        <span class="eyebrow">Belajar, terhubung, bertumbuh</span><h1>Tempat belajar dan berkolaborasi</h1>
-        <p>Kelola mata kuliah, materi pembelajaran, tugas, dan penilaian dalam satu ruang belajar digital.</p>
-        <RouterLink class="button" to="/login">Masuk ke KampusLMS</RouterLink>
+        <span class="eyebrow">Platform pembelajaran kampus</span><h1>Kelola pembelajaran kampus</h1>
+        <p>Kelola mata kuliah, materi, tugas, dan penilaian.</p>
+        <RouterLink class="button" to="/login">Masuk ke LaciKampus</RouterLink>
     </section>
 </template>
 
