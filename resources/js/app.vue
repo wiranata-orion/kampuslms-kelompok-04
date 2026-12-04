@@ -1,5 +1,5 @@
 <template>
-    <div class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-open': mobileNavOpen, 'admin-ui': user?.role === 'admin' }">
+    <div class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-open': mobileNavOpen, 'admin-ui': user?.role === 'admin', 'lecturer-ui': user?.role === 'dosen' }">
         <Transition name="nav-scrim">
             <button
                 v-if="mobileNavOpen"
