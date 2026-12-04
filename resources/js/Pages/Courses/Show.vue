@@ -21,7 +21,7 @@ function goBack() {
 
 <template>
     <div :class="isStudent() ? ['student-refined-page', 'student-course-detail'] : []">
-        <PageFrame :title="page.data.value?.name ?? 'Detail mata kuliah'" :subtitle="page.data.value ? `${page.data.value.code} · ${page.data.value.sks} SKS` : ''" :loading="page.loading.value" :error="page.error.value" :pagination-groups="page.paginationGroups.value" @page-group="page.goToResourcePage">
+        <PageFrame :title="page.data.value?.name ?? 'Detail mata kuliah'" :subtitle="page.data.value ? `${page.data.value.code} · ${page.data.value.sks} SKS` : ''" :loading="page.loading.value" :error="page.error.value">
             <template #actions>
                 <Teleport defer to="#topbar-back-slot">
                     <button v-if="isStudent()" class="button button-quiet back-button" type="button" aria-label="Kembali" @click="goBack">
@@ -29,11 +29,11 @@ function goBack() {
                         Kembali
                     </button>
                 </Teleport>
-                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button" :to="`/courses/${page.data.value.id}/edit`">Edit mata kuliah</RouterLink>
-                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/enrollments`">Kelola peserta</RouterLink>
-                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button" :to="`/courses/${page.data.value.id}/assignments/create`">Buat tugas</RouterLink>
-                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
-                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/materials/create`">Tambah materi</RouterLink>
+                <Teleport defer to="#topbar-back-slot">
+                    <RouterLink v-if="!isStudent()" class="button button-quiet" aria-label="Kembali" to="/courses">Kembali</RouterLink>
+                </Teleport>
+                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button" :to="`/courses/${page.data.value.id}/edit`">Edit Mata Kuliah</RouterLink>
+                <button v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-danger" type="button" @click="page.remove('courses', page.data.value)">Hapus Mata Kuliah</button>
             </template>
             <section v-if="page.data.value" class="panel">
                 <div v-if="isStudent()" class="student-progress-summary" aria-label="Ringkasan aktivitas mata kuliah">
@@ -56,18 +56,9 @@ function goBack() {
                 <div class="actions course-navigation">
                     <RouterLink class="button" :to="`/courses/${page.data.value.id}/materials`">Materi</RouterLink>
                     <RouterLink class="button" :to="`/courses/${page.data.value.id}/assignments`">Tugas</RouterLink>
-                    <RouterLink class="button" :class="{ 'button-quiet': page.user.value?.role !== 'dosen' }" :to="`/courses/${page.data.value.id}/schedule`">Jadwal & presensi</RouterLink>
-                    <RouterLink v-if="page.user.value?.role === 'dosen'" class="button" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
-                </div>
-                <section v-if="page.user.value?.role === 'admin'" class="enrollment"><h2>Peserta mata kuliah</h2>
-                    <p v-if="page.resourceLoading.students" role="status">Memuat peserta…</p><ul v-else><li v-for="student in page.data.value.students" :key="student.id">{{ student.name }} · {{ student.nim_nip || student.email }} <button class="text-button" @click="page.removeStudent(student)">Keluarkan</button></li></ul>
-                    <form class="actions" @submit.prevent="page.enroll(page.form.user_id)"><select v-model="page.form.user_id" required><option value="">Pilih mahasiswa</option><option v-for="candidate in page.candidates.value" :key="candidate.id" :value="candidate.id">{{ candidate.name }}</option></select><button class="button" :disabled="!page.candidates.value.length">Daftarkan</button></form>
-                </section>
-                <div class="actions">
-                    <Teleport defer to="#topbar-back-slot">
-                        <RouterLink v-if="!isStudent()" class="button button-quiet" aria-label="Kembali" to="/courses">Kembali</RouterLink>
-                    </Teleport>
-                    <button v-if="page.user.value?.role === 'admin'" class="button button-danger" @click="page.remove('courses', page.data.value)">Hapus mata kuliah</button>
+                    <RouterLink class="button" :class="{ 'button-quiet': isStudent() }" :to="`/courses/${page.data.value.id}/schedule`">Jadwal & presensi</RouterLink>
+                    <RouterLink v-if="['admin', 'dosen'].includes(page.user.value?.role)" class="button" :to="`/courses/${page.data.value.id}/enrollments`">Daftar Mahasiswa</RouterLink>
+                    <RouterLink v-if="['admin', 'dosen'].includes(page.user.value?.role)" class="button" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
                 </div>
             </section>
         </PageFrame>
@@ -78,9 +69,7 @@ function goBack() {
 .panel { padding:22px; border:1px solid #e7e4ee; border-radius:14px; background:#fff; }
 .pill { display:inline-block; padding:5px 10px; border-radius:99px; background:#f0edff; color:#5744ad; }
 .course-navigation { margin:20px 0; }
-.enrollment { margin-top:24px; padding:18px; border-radius:12px; background:#f8f7fc; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.text-button { border:0; background:none; color:#a33; cursor:pointer; }
 .student-refined-page :deep(.page-heading) { align-items: center; }
 .student-refined-page :deep(.page-heading h1) { margin: 4px 0; font-size: clamp(1.9rem, 3vw, 2.45rem); letter-spacing: -.04em; }
 .student-refined-page :deep(.eyebrow) { color: var(--blue-deep); }

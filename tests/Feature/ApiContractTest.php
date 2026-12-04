@@ -484,13 +484,13 @@ class ApiContractTest extends TestCase
             'status' => 'active',
         ])->assertOk()->assertJsonPath('data.name', 'Mata Kuliah CRUD Diubah');
 
-        $this->getJson('/api/v1/courses/'.$courseId.'/enrollments/candidates')
+        $this->getJson('/api/v1/courses/'.$courseId.'/enrollments/candidates?search=MHS-API-1')
             ->assertOk()
             ->assertJsonPath('data.candidates.0.id', $studentId);
 
         $this->postJson('/api/v1/courses/'.$courseId.'/enrollments', ['user_id' => $studentId])
             ->assertCreated();
-        $this->getJson('/api/v1/courses/'.$courseId.'/students')
+        $this->getJson('/api/v1/courses/'.$courseId.'/students?search=MHS-API-1')
             ->assertOk()
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $studentId);
@@ -501,6 +501,55 @@ class ApiContractTest extends TestCase
 
         $this->deleteJson('/api/v1/courses/'.$courseId)->assertOk();
         $this->deleteJson('/api/v1/users/'.$studentId)->assertOk();
+    }
+
+    public function test_lecturer_can_search_and_enroll_students_only_in_owned_courses(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $otherLecturer = User::factory()->dosen()->create();
+        $course = $this->createCourse($lecturer, 'ENROLL101');
+        $otherCourse = $this->createCourse($otherLecturer, 'ENROLL102');
+        $enrolledStudent = User::factory()->create([
+            'name' => 'Alya Pratama',
+            'nim_nip' => 'NIM-SEARCH-01',
+        ]);
+        $candidate = User::factory()->create([
+            'name' => 'Bima Saputra',
+            'nim_nip' => 'NIM-SEARCH-02',
+        ]);
+        $course->students()->attach($enrolledStudent->id, ['enrolled_at' => now()]);
+
+        $this->actingAs($lecturer, 'sanctum')
+            ->getJson('/api/v1/courses/'.$course->id.'/students?search=Alya')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $enrolledStudent->id);
+        $this->getJson('/api/v1/courses/'.$course->id.'/students?search=NIM-SEARCH-01')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $enrolledStudent->id);
+        $this->getJson('/api/v1/courses/'.$course->id.'/enrollments/candidates?search=NIM-SEARCH-02')
+            ->assertOk()
+            ->assertJsonPath('data.candidates.0.id', $candidate->id)
+            ->assertJsonCount(1, 'data.candidates');
+
+        $this->postJson('/api/v1/courses/'.$course->id.'/enrollments', ['user_id' => $candidate->id])
+            ->assertCreated();
+        $this->getJson('/api/v1/courses/'.$course->id.'/students?search=Bima')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $candidate->id);
+        $this->postJson('/api/v1/courses/'.$course->id.'/enrollments', ['user_id' => $candidate->id])
+            ->assertStatus(409);
+
+        $this->getJson('/api/v1/courses/'.$otherCourse->id.'/students')->assertForbidden();
+        $this->getJson('/api/v1/courses/'.$otherCourse->id.'/enrollments/candidates')->assertForbidden();
+        $this->postJson('/api/v1/courses/'.$otherCourse->id.'/enrollments', ['user_id' => $candidate->id])
+            ->assertForbidden();
+        $this->deleteJson('/api/v1/courses/'.$course->id.'/enrollments/'.$enrolledStudent->id)
+            ->assertForbidden();
+        $this->assertDatabaseHas('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $enrolledStudent->id,
+        ]);
     }
 
     public function test_lecturer_can_create_read_update_and_delete_link_materials_through_api(): void
