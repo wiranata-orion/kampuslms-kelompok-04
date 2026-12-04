@@ -47,4 +47,3 @@ class Assignment extends Model
         return $this->hasManyThrough(Grade::class, Submission::class);
     }
 }
-

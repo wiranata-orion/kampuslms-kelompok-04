@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests;
 
-class UpdateCourseScheduleRequest extends StoreCourseScheduleRequest
-{
-}
+class UpdateCourseScheduleRequest extends StoreCourseScheduleRequest {}

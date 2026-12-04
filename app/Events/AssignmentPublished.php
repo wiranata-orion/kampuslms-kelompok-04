@@ -16,9 +16,7 @@ class AssignmentPublished
     /**
      * Create a new event instance.
      */
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 
     /**
      * Get the channels the event should broadcast on.

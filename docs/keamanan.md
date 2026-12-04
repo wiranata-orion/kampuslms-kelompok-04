@@ -4,6 +4,22 @@ Laravel 12 menemukan policy secara otomatis berdasarkan pasangan
 `App\Models\Foo` dan `App\Policies\FooPolicy`. Policy tidak didaftarkan lagi
 di `AuthServiceProvider`.
 
+## Autentikasi dan respons akses
+
+Endpoint API versi 1 menggunakan Sanctum bearer token. Login memvalidasi email
+dan kata sandi dengan pesan yang sama untuk akun yang tidak dikenal maupun
+kata sandi yang salah; respons resource tidak menyertakan hash kata sandi.
+Logout menghapus token aktif dan endpoint `/api/v1/me` hanya mengembalikan
+profil pemilik token. Route reset kata sandi tanpa verifikasi identitas tidak
+tersedia; controller reset langsung yang tidak terpakai juga sudah dihapus.
+
+Respons API untuk request tanpa autentikasi menggunakan `401` dan pesan
+`Unauthenticated.`. Request terlarang menggunakan `403` dengan pesan umum
+`Anda tidak memiliki akses ke sumber daya ini.` tanpa detail record. Kesalahan
+validasi menggunakan `422`, pesan `Data yang diberikan tidak valid.`, dan
+daftar `errors` per field. Kontrak tersebut dipusatkan di
+`bootstrap/app.php` dan dijaga oleh `tests/Feature/ApiContractTest.php`.
+
 ## Aturan yang diterapkan
 
 | Aksi | Admin | Dosen | Mahasiswa |
@@ -122,6 +138,74 @@ memverifikasi skenario berikut:
 - Pemilik submission, dosen pengampu, dan admin dapat melihat dan mengunduh submission; pihak lain menghasilkan `403`.
 - Berkas fisik dihapus secara otomatis saat record dihapus via Eloquent deleting event.
 - Dosen lain tidak dapat memberi atau mempublikasikan nilai; mahasiswa hanya dapat melihat nilainya sendiri setelah dosen mempublikasikannya.
+
+## Pengamanan submission dan file storage (Minggu 14)
+
+Pengumpulan tugas hanya diperbolehkan bagi pengguna berperan mahasiswa yang
+terdaftar pada course aktif tempat assignment berstatus `published`. Kebijakan
+tersebut diperiksa oleh `SubmissionPolicy::create` dan divalidasi ulang sebelum
+pengelolaan record submission. Mahasiswa yang tidak terdaftar ditolak meskipun
+memiliki ID assignment yang valid.
+
+Berkas yang diterima divalidasi sebagai upload wajib, berekstensi dan bertipe
+MIME `pdf`, `doc`, atau `docx`, serta maksimum 5 MB (`5120 KB`). Validasi
+dijalankan pada `StoreSubmissionRequest` sebelum controller menyimpan berkas,
+sehingga request missing file, format tidak valid, atau ukuran berlebihan tidak
+membuat record database maupun file fisik.
+
+Perilaku tenggat waktu menggunakan aturan implementasi yang ada:
+`allow_late=false` menolak pengumpulan setelah `due_at` dengan respons validasi
+`422`, sedangkan `allow_late=true` menerima pengumpulan terlambat dan menetapkan
+`is_late=true` di server berdasarkan `due_at`.
+
+Berkas submission disimpan pada disk privat `local`
+(`storage/app/private/submissions/{assignment_id}`), bukan disk `public`.
+Nama fisik dibuat acak oleh Laravel dan nama berkas asli hanya disimpan sebagai
+metadata. Setiap pengunduhan/pembacaan harus melewati route terautentikasi dan
+`SubmissionPolicy::view/download`; pemilik, dosen pengampu course, dan admin
+memiliki hak terbatas sesuai kebijakan, sedangkan mahasiswa lain ditolak.
+Respons unduhan memakai header `private, no-store, max-age=0` serta
+`X-Content-Type-Options: nosniff`. Penggantian atau penghapusan submission
+menghapus berkas lama melalui mekanisme model/commit yang sudah digunakan proyek.
+
+Pembuktian security test tersedia pada:
+
+- `tests/Feature/SubmissionUploadTest.php`
+  - `test_submission_upload_stores_in_private_disk_with_random_name_and_validates_mimes_and_size`
+  - `test_submission_after_deadline_is_rejected_when_allow_late_is_false`
+  - `test_student_who_is_not_enrolled_cannot_submit`
+  - `test_server_calculates_is_late_correctly`
+  - `test_resubmission_uses_update_or_create_and_removes_old_file`
+  - `test_download_endpoint_authorizes_via_policy_and_serves_from_private_disk`
+  - `test_deleting_submission_removes_physical_file_from_disk`
+- `tests/Feature/AuthorizationPolicyTest.php`
+  - `test_submission_cross_role_idor_draft_duplicate_and_no_revision_scenarios`
+  - `test_submission_replacement_requires_an_ungraded_enrolled_owner`
+
+Jalankan seluruh pengujian autentikasi, kontrak API, dan otorisasi lokal dengan
+`php artisan test`; untuk cek format backend gunakan `vendor/bin/pint --test app`.
+Test otomasi tidak menggantikan pemeriksaan konfigurasi dan perilaku deployment
+produksi.
+
+Audit dependency JavaScript terakhir (`npm audit`) tidak menemukan advisori
+setelah dependency diperbarui dalam batas versi yang diizinkan package manifest.
+
+## Tindak lanjut keamanan deployment
+
+Review dokumentasi dan konfigurasi deployment menemukan dua hal yang perlu
+ditangani bersama PIC deployment:
+
+- `docs/w12/deployment.md` memuat nilai `APP_KEY` literal pada contoh konfigurasi
+  dan header `Set-Cookie` dari respons live. Hapus nilai sensitif dari
+  dokumentasi; jika key tersebut pernah aktif, rotasi `APP_KEY` dan
+  invalidasikan sesi terkait.
+- `Dockerfile` menambahkan variabel koneksi database, termasuk `DB_PASSWORD`,
+  ke berkas konfigurasi Supervisor. Jangan menyalin rahasia ke berkas image atau
+  konfigurasi; hapus pencatatan tersebut dan rotasi kata sandi database jika
+  pernah ter-deploy.
+
+Perubahan deployment ini tidak dilakukan dalam jobdesk Wiranata; perlu
+diverifikasi dan ditangani oleh PIC deployment sebelum rilis berikutnya.
 
 Jalankan tes terfokus lokal dengan:
 
