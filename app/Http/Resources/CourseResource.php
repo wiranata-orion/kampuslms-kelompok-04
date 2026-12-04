@@ -25,6 +25,14 @@ class CourseResource extends JsonResource
                 'materials' => $this->whenCounted('materials'),
                 'assignments' => $this->whenCounted('assignments'),
             ],
+            'student_progress' => $this->when(
+                $request->user()?->role === 'mahasiswa' && $request->routeIs('api.v1.courses.show'),
+                fn () => [
+                    'assignments' => $this->student_progress['assignments'],
+                    'submitted_assignments' => $this->student_progress['submitted_assignments'],
+                    'pending_assignments' => $this->student_progress['assignments'] - $this->student_progress['submitted_assignments'],
+                ],
+            ),
             'permissions' => $this->when($request->routeIs('api.v1.courses.show'), fn () => [
                 'view' => $request->user()?->can('view', $this->resource) ?? false,
                 'update' => $request->user()?->can('update', $this->resource) ?? false,

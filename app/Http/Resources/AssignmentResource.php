@@ -29,6 +29,20 @@ class AssignmentResource extends JsonResource
                 'code' => $this->course->code,
                 'name' => $this->course->name,
             ]),
+            'student_submission' => $this->when(
+                $request->user()?->role === 'mahasiswa'
+                    && $request->routeIs('api.v1.courses.assignments')
+                    && $this->resource->relationLoaded('submissions'),
+                function () {
+                    $submission = $this->submissions->first();
+
+                    return $submission ? [
+                        'submitted_at' => $submission->submitted_at?->toIso8601String(),
+                        'is_late' => $submission->is_late,
+                        'is_graded' => $submission->relationLoaded('grade') && $submission->grade !== null,
+                    ] : null;
+                },
+            ),
             'permissions' => $this->when($request->routeIs('api.v1.assignments.show', 'api.v1.courses.assignments'), fn () => [
                 'view' => true,
                 'update' => $request->user()?->can('update', $this->resource) ?? false,
