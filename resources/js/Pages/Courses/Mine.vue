@@ -7,13 +7,13 @@ const page = usePageData('my-courses');
 
 <template>
     <div :class="{ 'student-course-list': page.user.value?.role === 'mahasiswa' }">
-        <PageFrame title="Kelas saya" subtitle="Semua mata kuliah yang terhubung dengan akunmu." :loading="page.loading.value" :error="page.error.value" :pagination="page.pagination.value" @page="page.goToPage">
+        <PageFrame title="Mata kuliah saya" subtitle="Daftar mata kuliah yang terkait dengan akun Anda." :loading="page.loading.value" :error="page.error.value" :pagination="page.pagination.value" @page="page.goToPage">
             <template #actions>
                 <RouterLink v-if="page.user.value?.role === 'mahasiswa'" class="button button-quiet search-courses-button" to="/courses">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4.2 4.2" />
                     </svg>
-                    Cari Kelas
+                    Cari mata kuliah
                 </RouterLink>
             </template>
 
@@ -40,9 +40,9 @@ const page = usePageData('my-courses');
             </section>
 
             <section v-else-if="page.user.value?.role === 'mahasiswa'" class="panel empty student-course-empty">
-                <h2>Belum ada kelas di sini</h2>
-                <p>Kelas yang kamu ikuti akan muncul di halaman ini.</p>
-                <RouterLink class="button" to="/courses">Cari Kelas</RouterLink>
+                <h2>Belum ada mata kuliah</h2>
+                <p>Mata kuliah yang Anda ikuti akan tampil di halaman ini.</p>
+                <RouterLink class="button" to="/courses">Cari mata kuliah</RouterLink>
             </section>
 
             <section v-else-if="page.rows.value.length" class="course-grid">
@@ -50,13 +50,13 @@ const page = usePageData('my-courses');
                     <span class="pill">{{ course.code }}</span><h2><RouterLink :to="`/courses/${course.id}`">{{ course.name }}</RouterLink></h2>
                     <p>{{ course.lecturer?.name ?? 'Dosen belum ditentukan' }} · {{ course.sks }} SKS</p>
                     <div class="actions">
-                        <RouterLink class="button button-quiet" :to="`/courses/${course.id}`">Lihat kelas</RouterLink>
+                        <RouterLink class="button button-quiet" :to="`/courses/${course.id}`">Lihat mata kuliah</RouterLink>
                         <template v-if="page.user.value?.role === 'dosen'"><RouterLink class="button button-quiet" :to="`/courses/${course.id}/materials`">Materi</RouterLink><RouterLink class="button button-quiet" :to="`/courses/${course.id}/assignments`">Tugas</RouterLink></template>
                     </div>
                 </article>
             </section>
 
-            <section v-else class="panel empty"><h2>Belum ada kelas di sini</h2><p>Kelas yang kamu ikuti atau ampu akan muncul di halaman ini.</p></section>
+            <section v-else class="panel empty"><h2>Belum ada mata kuliah</h2><p>Mata kuliah yang Anda ikuti atau ampu akan tampil di sini.</p></section>
         </PageFrame>
     </div>
 </template>

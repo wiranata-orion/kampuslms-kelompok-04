@@ -1,7 +1,7 @@
 <template>
     <section class="panel">
-        <span class="eyebrow">KampusLMS</span><h1>404</h1><h2>Halaman tidak ditemukan</h2>
-        <p>Halaman yang kamu cari tidak ditemukan atau sudah dipindahkan.</p>
+        <span class="eyebrow">LaciKampus</span><h1>404</h1><h2>Halaman tidak ditemukan</h2>
+        <p>Periksa kembali alamat halaman atau kembali ke dashboard.</p>
         <Teleport defer to="#topbar-back-slot">
             <RouterLink class="button" aria-label="Kembali" to="/dashboard">Kembali</RouterLink>
         </Teleport>

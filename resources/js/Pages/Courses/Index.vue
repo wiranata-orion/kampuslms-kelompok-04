@@ -6,11 +6,11 @@ const page = usePageData('courses');
 </script>
 
 <template>
-    <PageFrame title="Jelajahi mata kuliah" subtitle="Cari kelas dan temukan ruang untuk belajar hal baru." :loading="page.loading.value" :error="page.error.value" :pagination="page.pagination.value" @page="page.goToPage">
+    <PageFrame title="Mata kuliah" subtitle="Cari mata kuliah berdasarkan kode atau nama." :loading="page.loading.value" :error="page.error.value" :pagination="page.pagination.value" @page="page.goToPage">
         <template #actions><RouterLink v-if="page.user.value?.role === 'admin'" class="button" to="/courses/create">Tambah mata kuliah</RouterLink></template>
         <section class="panel">
             <form class="toolbar" @submit.prevent="page.goToPage(1)">
-                <input v-model="page.search.value" type="search" placeholder="Cari kode atau nama kelas">
+                <input v-model="page.search.value" type="search" placeholder="Cari kode atau nama mata kuliah">
                 <select v-model="page.status.value" aria-label="Filter status">
                     <option value="">Semua status</option><option value="draft">Draft</option><option value="active">Aktif</option><option value="archived">Arsip</option>
                 </select>

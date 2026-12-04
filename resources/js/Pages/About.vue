@@ -1,8 +1,8 @@
 <template>
     <section class="panel">
-        <span class="eyebrow">KampusLMS</span><h1>Tentang Kelompok 4</h1>
+        <span class="eyebrow">LaciKampus</span><h1>Tim pengembang</h1>
         <p>Feniria, Fitriyansyah Wicaksonoaji, Hamzah Wiranata, dan Jeshua Austin Daceka.</p>
-        <RouterLink class="button" to="/login">Masuk ke KampusLMS</RouterLink>
+        <RouterLink class="button" to="/login">Masuk ke LaciKampus</RouterLink>
     </section>
 </template>
 

@@ -44,7 +44,7 @@ function studentSubmissionLabel(assignment) {
                     <td v-if="page.user.value?.role !== 'mahasiswa'" class="row-actions"><RouterLink :to="`/assignments/${assignment.id}`">Detail</RouterLink><RouterLink v-if="assignment.permissions?.can_update" :to="`/assignments/${assignment.id}/edit`">Edit</RouterLink><button v-if="assignment.permissions?.can_delete" class="text-button" @click="page.remove('assignments', assignment)">Hapus</button></td>
                 </tr>
             </tbody></table></div>
-            <div v-else class="empty"><h2>Belum ada tugas</h2><p>Tugas yang dibuat untuk kelas ini akan muncul di sini.</p></div>
+            <div v-else class="empty"><h2>Belum ada tugas</h2><p>Tugas yang dibuat untuk mata kuliah ini akan muncul di sini.</p></div>
             <nav class="pagination" aria-label="Pagination tugas">
                 <button class="button button-quiet" :disabled="page.loading.value || page.pagination.value.current_page <= 1" @click="page.goToPage(page.pagination.value.current_page - 1)">Sebelumnya</button>
                 <span aria-current="page">Halaman {{ page.pagination.value.current_page }} dari {{ page.pagination.value.last_page }} · {{ page.pagination.value.total }} data</span>

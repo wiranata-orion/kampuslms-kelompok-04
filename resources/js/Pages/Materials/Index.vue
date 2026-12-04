@@ -33,7 +33,7 @@ function openMaterial(material) {
                     <td v-if="page.user.value?.role !== 'mahasiswa'" class="row-actions"><RouterLink :to="`/materials/${material.id}`">Buka</RouterLink><RouterLink v-if="material.permissions?.can_update" :to="`/materials/${material.id}/edit`">Edit</RouterLink><button v-if="material.permissions?.can_delete" class="text-button" @click="page.remove('materials', material)">Hapus</button></td>
                 </tr>
             </tbody></table></div>
-            <div v-else class="empty"><h2>Materi belum tersedia</h2><p>Tambahkan dokumen atau tautan referensi untuk kelas ini.</p></div>
+            <div v-else class="empty"><h2>Materi belum tersedia</h2><p>Tambahkan dokumen atau tautan referensi untuk mata kuliah ini.</p></div>
             <nav class="pagination" aria-label="Pagination materi">
                 <button class="button button-quiet" :disabled="page.loading.value || page.pagination.value.current_page <= 1" @click="page.goToPage(page.pagination.value.current_page - 1)">Sebelumnya</button>
                 <span aria-current="page">Halaman {{ page.pagination.value.current_page }} dari {{ page.pagination.value.last_page }} · {{ page.pagination.value.total }} data</span>

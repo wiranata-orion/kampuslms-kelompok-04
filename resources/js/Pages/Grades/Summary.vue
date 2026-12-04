@@ -18,7 +18,7 @@ async function loadEnrolledCourses() {
         do {
             const response = await api.get('/my/courses', { params: { page: currentPage } });
             if (!Array.isArray(response.data?.data) || !response.data?.meta) {
-                throw new Error('Respons daftar kelas tidak valid.');
+                throw new Error('Respons daftar mata kuliah tidak valid.');
             }
 
             courses.push(...response.data.data);
@@ -82,7 +82,7 @@ watch(
         <PageFrame
             :title="page.user.value?.role === 'mahasiswa' ? 'Rekap Nilai' : 'Rekap nilai'"
             :subtitle="page.user.value?.role === 'mahasiswa'
-                ? 'Lihat hasil penilaian dari seluruh mata kuliah yang kamu ikuti.'
+                ? 'Lihat hasil penilaian dari mata kuliah yang Anda ikuti.'
                 : `Nilai tugas pada ${page.data.value?.name ?? 'mata kuliah'}.`"
             :loading="page.loading.value"
             :error="page.error.value"
@@ -164,7 +164,7 @@ watch(
                     <span class="empty-mark" aria-hidden="true">✓</span>
                     <h2>{{ selectedCourseId ? 'Belum ada nilai untuk mata kuliah ini' : 'Belum ada nilai yang tersedia' }}</h2>
                     <p v-if="selectedCourseId">Nilai mata kuliah ini akan tampil setelah dosen memublikasikan hasil penilaian.</p>
-                    <p v-else>Nilai yang sudah dipublikasikan untuk kelas yang kamu ikuti akan tampil di sini.</p>
+                    <p v-else>Nilai yang dipublikasikan untuk mata kuliah yang Anda ikuti akan tampil di sini.</p>
                 </div>
                 <div v-else class="empty grade-empty" role="status">Memuat hasil penilaian…</div>
             </section>

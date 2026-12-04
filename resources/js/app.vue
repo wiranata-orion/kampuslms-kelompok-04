@@ -14,7 +14,7 @@
             <div class="sidebar-head">
                 <RouterLink class="brand" to="/dashboard" aria-label="LaciKampus, dashboard">
                     <span class="brand-mark">L</span>
-                    <span class="brand-copy"><strong>LaciKampus</strong><small>Learning Management System</small></span>
+                    <span class="brand-copy"><strong>LaciKampus</strong><small>Sistem pembelajaran kampus</small></span>
                 </RouterLink>
             </div>
 
@@ -137,10 +137,10 @@
                                             <span v-if="!item.read_at" class="notif-card-indicator" />
                                             <div class="notif-card-content">
                                                 <div class="notif-card-top">
-                                                    <h4 class="notif-card-title">{{ item.data?.title ?? item.data?.judul ?? 'Pemberitahuan' }}</h4>
+                                                    <h4 class="notif-card-title">{{ item.data?.title ?? item.data?.judul ?? 'Notifikasi' }}</h4>
                                                     <span class="notif-card-time">{{ formatTime(item.created_at) }}</span>
                                                 </div>
-                                                <p class="notif-card-message">{{ item.data?.message ?? item.data?.pesan ?? 'Ada pembaruan aktivitas.' }}</p>
+                                                <p class="notif-card-message">{{ item.data?.message ?? item.data?.pesan ?? 'Ada pembaruan pada akun Anda.' }}</p>
                                                 <button v-if="!item.read_at" class="notif-item-read-action" type="button" @click.stop="markAsRead(item)">Tandai dibaca</button>
                                             </div>
                                         </article>
@@ -215,7 +215,7 @@ const navigation = computed(() => {
             { to: '/users', label: 'Pengguna', icon: 'users' },
         );
     } else {
-        items.push({ to: '/my/courses', label: 'Kelas saya', icon: 'courses' });
+        items.push({ to: '/my/courses', label: 'Mata kuliah saya', icon: 'courses' });
         if (user.value?.role === 'mahasiswa') {
             items.push(
                 { to: '/my/grade-summary', label: 'Rekap Nilai', icon: 'grades' },
@@ -231,8 +231,8 @@ const navigation = computed(() => {
 
 const roleLabel = computed(() => ({
     mahasiswa: 'Mahasiswa',
-    dosen: 'Dosen pengajar',
-    admin: 'Administrator',
+    dosen: 'Dosen',
+    admin: 'Admin',
 }[user.value?.role] ?? 'Pengguna'));
 
 const initials = computed(() => (user.value?.name ?? 'L')
@@ -246,7 +246,7 @@ const initials = computed(() => (user.value?.name ?? 'L')
 const currentPageTitle = computed(() => {
     const titles = {
         dashboard: 'Dashboard',
-        'my-courses': 'Kelas saya',
+        'my-courses': 'Mata kuliah saya',
         courses: 'Mata kuliah',
         'my-submissions': 'Pengumpulan saya',
         'my-grade-summary': 'Rekap Nilai',
@@ -254,7 +254,7 @@ const currentPageTitle = computed(() => {
         settings: 'Pengaturan',
         users: 'Pengguna',
     };
-    return titles[route.name] ?? 'Ruang belajar';
+    return titles[route.name] ?? 'LaciKampus';
 });
 
 const isNavigationOpen = computed(() => isMobileViewport.value

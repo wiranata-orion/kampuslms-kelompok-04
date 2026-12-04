@@ -28,7 +28,7 @@ const page = usePageData('enrollment-form');
             </form>
             <p v-if="page.candidateSearchLoading.value" role="status">Mencari mahasiswa…</p>
             <p v-else-if="!page.candidates.value.length" class="empty">
-                {{ page.candidateSearch.value ? 'Tidak ada mahasiswa yang cocok dengan pencarian.' : 'Semua mahasiswa sudah terdaftar di kelas ini.' }}
+                {{ page.candidateSearch.value ? 'Tidak ada mahasiswa yang cocok dengan pencarian.' : 'Semua mahasiswa sudah terdaftar pada mata kuliah ini.' }}
             </p>
             <ResourceForm
                 v-else
