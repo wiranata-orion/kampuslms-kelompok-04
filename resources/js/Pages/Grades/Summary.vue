@@ -89,6 +89,18 @@ watch(
             :pagination="page.pagination.value"
             @page="changePage"
         >
+            <template #actions>
+                <Teleport defer to="#topbar-back-slot">
+                    <RouterLink
+                        v-if="page.data.value?.id && page.user.value?.role !== 'mahasiswa'"
+                        class="button button-quiet"
+                        aria-label="Kembali"
+                        :to="`/courses/${page.data.value.id}`"
+                    >
+                        Kembali
+                    </RouterLink>
+                </Teleport>
+            </template>
             <section v-if="page.user.value?.role === 'mahasiswa'" class="grade-toolbar" aria-label="Navigasi dan filter rekap nilai">
                 <RouterLink class="button history-button" to="/my/submissions">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

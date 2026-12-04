@@ -25,10 +25,12 @@ function goBack() {
     <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-assignment-detail'] : []">
     <PageFrame :title="page.data.value?.title ?? 'Detail tugas'" :subtitle="page.data.value ? (page.user.value?.role === 'mahasiswa' ? `${page.data.value.course?.name ?? ''} · ${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}` : `${page.data.value.course?.code ?? ''} · Batas ${new Date(page.data.value.due_at).toLocaleString('id-ID')}`) : ''" :loading="page.loading.value" :error="page.error.value">
         <template #actions>
-            <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" @click="goBack">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                Kembali ke tugas
-            </button>
+            <Teleport defer to="#topbar-back-slot">
+                <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" aria-label="Kembali" @click="goBack">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                    Kembali
+                </button>
+            </Teleport>
             <RouterLink v-if="page.data.value?.permissions?.can_update" class="button button-quiet" :to="`/assignments/${page.data.value.id}/edit`">Edit tugas</RouterLink>
             <RouterLink v-if="page.user.value?.role === 'dosen' && page.data.value" class="button" :to="`/assignments/${page.data.value.id}/submissions`">Lihat pengumpulan</RouterLink>
         </template>

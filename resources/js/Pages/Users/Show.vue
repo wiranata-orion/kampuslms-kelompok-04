@@ -7,7 +7,11 @@ const page = usePageData('user');
 
 <template>
     <PageFrame :title="page.data.value?.name ?? 'Profil pengguna'" subtitle="Informasi akun kampus." :loading="page.loading.value" :error="page.error.value">
-        <template #actions><RouterLink class="button button-quiet" to="/users">Kembali ke pengguna</RouterLink></template>
+        <template #actions>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink class="button button-quiet" aria-label="Kembali" to="/users">Kembali</RouterLink>
+            </Teleport>
+        </template>
         <section v-if="page.data.value" class="panel">
             <span class="pill">{{ page.data.value.role }}</span>
             <dl><dt>Email</dt><dd>{{ page.data.value.email }}</dd><dt>NIM / NIP</dt><dd>{{ page.data.value.nim_nip || 'Belum diisi' }}</dd><dt>Bergabung</dt><dd>{{ page.data.value.created_at ? new Date(page.data.value.created_at).toLocaleDateString('id-ID') : '—' }}</dd></dl>

@@ -11,7 +11,9 @@ const page = usePageData('grade');
         <section v-if="page.data.value && page.user.value?.role === 'mahasiswa'" class="panel">
             <template v-if="page.data.value.grade"><span class="eyebrow">Nilai akhir</span><strong class="score">{{ page.data.value.grade.score }} <small>/ {{ page.data.value.assignment?.max_score }}</small></strong><p>Dinilai {{ page.data.value.grade.graded_at ? new Date(page.data.value.grade.graded_at).toLocaleString('id-ID') : '' }} oleh {{ page.data.value.grade.grader?.name ?? 'Dosen' }}.</p><hr><h2>Umpan balik</h2><p class="feedback">{{ page.data.value.grade.feedback || 'Belum ada umpan balik.' }}</p></template>
             <div v-else class="empty"><h2>Nilai belum tersedia</h2><p>Dosen belum memberikan penilaian untuk tugas ini.</p></div>
-            <RouterLink class="button button-quiet" :to="`/submissions/${page.data.value.id}`">Kembali ke pengumpulan</RouterLink>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink class="button button-quiet" aria-label="Kembali" :to="`/submissions/${page.data.value.id}`">Kembali</RouterLink>
+            </Teleport>
         </section>
         <template v-else-if="page.data.value && page.user.value?.role === 'dosen'">
             <section class="panel"><p>{{ page.data.value.student?.name ?? 'Mahasiswa' }} · {{ page.data.value.assignment?.title }}</p><button class="button button-quiet" @click="page.download(`/submissions/${page.data.value.id}/download`, page.data.value.original_name)">Unduh {{ page.data.value.original_name }}</button></section>

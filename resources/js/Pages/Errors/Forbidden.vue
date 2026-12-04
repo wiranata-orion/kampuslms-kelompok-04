@@ -8,7 +8,9 @@ const route = useRoute();
     <section class="panel">
         <span class="eyebrow">Akses terbatas</span><h1>403</h1><h2>Kamu belum bisa masuk ke halaman ini</h2>
         <p>{{ route.query.message || 'Halaman ini hanya tersedia untuk akun dengan izin yang sesuai.' }}</p>
-        <RouterLink class="button" to="/dashboard">Kembali ke beranda</RouterLink>
+        <Teleport defer to="#topbar-back-slot">
+            <RouterLink class="button" aria-label="Kembali" to="/dashboard">Kembali</RouterLink>
+        </Teleport>
     </section>
 </template>
 

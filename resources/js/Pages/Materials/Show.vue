@@ -22,10 +22,12 @@ function goBack() {
     <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-material-detail'] : []">
         <PageFrame :title="page.data.value?.title ?? 'Materi'" :subtitle="page.data.value ? (page.user.value?.role === 'mahasiswa' ? `${page.data.value.course?.name ?? 'Mata kuliah'} · ${page.data.value.course?.code ?? ''} · ${page.data.value.uploader?.name ?? 'Dosen'}` : `${page.data.value.course?.code ?? ''} · ${page.data.value.uploader?.name ?? 'Dosen'}`) : ''" :loading="page.loading.value" :error="page.error.value">
             <template #actions>
-                <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" @click="goBack">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                    Kembali ke materi
-                </button>
+                <Teleport defer to="#topbar-back-slot">
+                    <button v-if="page.user.value?.role === 'mahasiswa' && page.data.value" class="button button-quiet back-button" type="button" aria-label="Kembali" @click="goBack">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                        Kembali
+                    </button>
+                </Teleport>
             </template>
             <section v-if="page.data.value" class="panel">
                 <span class="pill">{{ page.data.value.type === 'file' ? 'File pembelajaran' : 'Tautan eksternal' }}</span>
@@ -36,7 +38,9 @@ function goBack() {
                     <a v-else-if="page.data.value.external_url" class="button" :href="page.data.value.external_url" target="_blank" rel="noopener noreferrer">Buka tautan materi</a>
                 </div>
                 <div v-if="page.data.value.permissions?.can_update || page.data.value.permissions?.can_delete" class="actions"><RouterLink v-if="page.data.value.permissions?.can_update" class="button button-quiet" :to="`/materials/${page.data.value.id}/edit`">Edit materi</RouterLink><button v-if="page.data.value.permissions?.can_delete" class="button button-danger" @click="page.remove('materials', page.data.value)">Hapus</button></div>
-                <RouterLink v-if="page.user.value?.role !== 'mahasiswa'" class="button button-quiet" :to="`/courses/${page.data.value.course_id}/materials`">Kembali ke materi</RouterLink>
+                <Teleport defer to="#topbar-back-slot">
+                    <RouterLink v-if="page.user.value?.role !== 'mahasiswa'" class="button button-quiet" aria-label="Kembali" :to="`/courses/${page.data.value.course_id}/materials`">Kembali</RouterLink>
+                </Teleport>
             </section>
         </PageFrame>
     </div>

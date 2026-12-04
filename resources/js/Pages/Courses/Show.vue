@@ -23,15 +23,17 @@ function goBack() {
     <div :class="isStudent() ? ['student-refined-page', 'student-course-detail'] : []">
         <PageFrame :title="page.data.value?.name ?? 'Detail mata kuliah'" :subtitle="page.data.value ? `${page.data.value.code} · ${page.data.value.sks} SKS` : ''" :loading="page.loading.value" :error="page.error.value" :pagination-groups="page.paginationGroups.value" @page-group="page.goToResourcePage">
             <template #actions>
-                <button v-if="isStudent()" class="button button-quiet back-button" type="button" @click="goBack">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                    Kembali
-                </button>
+                <Teleport defer to="#topbar-back-slot">
+                    <button v-if="isStudent()" class="button button-quiet back-button" type="button" aria-label="Kembali" @click="goBack">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                        Kembali
+                    </button>
+                </Teleport>
                 <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button" :to="`/courses/${page.data.value.id}/edit`">Edit mata kuliah</RouterLink>
                 <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/enrollments`">Kelola peserta</RouterLink>
-                <RouterLink v-if="page.data.value && ['admin', 'dosen'].includes(page.user.value?.role)" class="button" :to="`/courses/${page.data.value.id}/assignments/create`">Buat tugas</RouterLink>
-                <RouterLink v-if="page.data.value && ['admin', 'dosen'].includes(page.user.value?.role)" class="button button-quiet" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
-                <RouterLink v-if="page.data.value && ['admin', 'dosen'].includes(page.user.value?.role)" class="button button-quiet" :to="`/courses/${page.data.value.id}/materials/create`">Tambah materi</RouterLink>
+                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button" :to="`/courses/${page.data.value.id}/assignments/create`">Buat tugas</RouterLink>
+                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
+                <RouterLink v-if="page.data.value && page.user.value?.role === 'admin'" class="button button-quiet" :to="`/courses/${page.data.value.id}/materials/create`">Tambah materi</RouterLink>
             </template>
             <section v-if="page.data.value" class="panel">
                 <div v-if="isStudent()" class="student-progress-summary" aria-label="Ringkasan aktivitas mata kuliah">
@@ -54,14 +56,17 @@ function goBack() {
                 <div class="actions course-navigation">
                     <RouterLink class="button" :to="`/courses/${page.data.value.id}/materials`">Materi</RouterLink>
                     <RouterLink class="button" :to="`/courses/${page.data.value.id}/assignments`">Tugas</RouterLink>
-                    <RouterLink class="button button-quiet" :to="`/courses/${page.data.value.id}/schedule`">Jadwal & presensi</RouterLink>
+                    <RouterLink class="button" :class="{ 'button-quiet': page.user.value?.role !== 'dosen' }" :to="`/courses/${page.data.value.id}/schedule`">Jadwal & presensi</RouterLink>
+                    <RouterLink v-if="page.user.value?.role === 'dosen'" class="button" :to="`/courses/${page.data.value.id}/grade-summary`">Rekap nilai</RouterLink>
                 </div>
                 <section v-if="page.user.value?.role === 'admin'" class="enrollment"><h2>Peserta mata kuliah</h2>
                     <p v-if="page.resourceLoading.students" role="status">Memuat peserta…</p><ul v-else><li v-for="student in page.data.value.students" :key="student.id">{{ student.name }} · {{ student.nim_nip || student.email }} <button class="text-button" @click="page.removeStudent(student)">Keluarkan</button></li></ul>
                     <form class="actions" @submit.prevent="page.enroll(page.form.user_id)"><select v-model="page.form.user_id" required><option value="">Pilih mahasiswa</option><option v-for="candidate in page.candidates.value" :key="candidate.id" :value="candidate.id">{{ candidate.name }}</option></select><button class="button" :disabled="!page.candidates.value.length">Daftarkan</button></form>
                 </section>
                 <div class="actions">
-                    <RouterLink v-if="!isStudent()" class="button button-quiet" to="/courses">Kembali ke katalog</RouterLink>
+                    <Teleport defer to="#topbar-back-slot">
+                        <RouterLink v-if="!isStudent()" class="button button-quiet" aria-label="Kembali" to="/courses">Kembali</RouterLink>
+                    </Teleport>
                     <button v-if="page.user.value?.role === 'admin'" class="button button-danger" @click="page.remove('courses', page.data.value)">Hapus mata kuliah</button>
                 </div>
             </section>

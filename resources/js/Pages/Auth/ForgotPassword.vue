@@ -8,9 +8,9 @@ import { RouterLink } from 'vue-router';
         <h1>Atur ulang kata sandi</h1>
         <p>Pengaturan ulang kata sandi harus dilakukan melalui tautan verifikasi yang dikirim ke email terdaftar.</p>
         <p class="notice" role="status">Fitur pengaturan ulang langsung dengan NIM/NIP atau email telah dinonaktifkan demi keamanan akun.</p>
-        <div class="actions">
-            <RouterLink class="button" to="/login">Kembali ke login</RouterLink>
-        </div>
+        <Teleport defer to="#topbar-back-slot">
+            <RouterLink class="button" aria-label="Kembali" to="/login">Kembali</RouterLink>
+        </Teleport>
     </section>
 </template>
 

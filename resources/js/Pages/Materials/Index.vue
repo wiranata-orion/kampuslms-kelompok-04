@@ -15,10 +15,12 @@ function openMaterial(material) {
     <div :class="page.user.value?.role === 'mahasiswa' ? ['student-refined-page', 'student-material-list'] : []">
     <PageFrame title="Materi mata kuliah" :subtitle="page.data.value?.name" :loading="page.loading.value" keep-content-while-loading :error="page.error.value">
         <template #actions>
-            <RouterLink v-if="page.data.value" class="button button-quiet" :to="`/courses/${page.data.value.id}`">
-                <svg v-if="page.user.value?.role === 'mahasiswa'" class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                Kembali ke detail
-            </RouterLink>
+            <Teleport defer to="#topbar-back-slot">
+                <RouterLink v-if="page.data.value" class="button button-quiet" aria-label="Kembali" :to="`/courses/${page.data.value.id}`">
+                    <svg v-if="page.user.value?.role === 'mahasiswa'" class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                    Kembali
+                </RouterLink>
+            </Teleport>
             <RouterLink v-if="page.data.value && ['admin', 'dosen'].includes(page.user.value?.role)" class="button" :to="`/courses/${page.data.value.id}/materials/create`">Tambah materi</RouterLink>
         </template>
         <section class="panel">
