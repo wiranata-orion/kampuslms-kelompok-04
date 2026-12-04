@@ -60,7 +60,7 @@ function goBack() {
                 <details v-else class="resubmit-box">
                     <summary class="button button-quiet">Kumpulkan Ulang / Revisi Tugas</summary>
                     <form class="submit-form" @submit.prevent="page.submitAssignment(file, note)">
-                        <p v-if="page.error.value" class="error-msg" role="alert">{{ page.error.value }}</p>
+                        <p v-if="page.submissionError.value" class="error-msg" role="alert">{{ page.submissionError.value }}</p>
                         <label for="resubmission-file">Pilih Berkas Revisi (PDF, DOC, DOCX maks. 5 MB)</label>
                         <input id="resubmission-file" type="file" accept=".pdf,.doc,.docx" required @change="file = $event.target.files?.[0] ?? null">
                         <label for="resubmission-note">Catatan Tambahan untuk Dosen</label>
@@ -71,7 +71,7 @@ function goBack() {
             </div>
             <form v-else-if="page.user.value?.role === 'mahasiswa' && page.data.value.status === 'published'" class="submit-form" @submit.prevent="page.submitAssignment(file, note)">
                 <h2>Kumpulkan tugas</h2>
-                <p v-if="page.error.value" class="error-msg" role="alert">{{ page.error.value }}</p>
+                <p v-if="page.submissionError.value" class="error-msg" role="alert">{{ page.submissionError.value }}</p>
                 <label for="submission-file">Berkas (PDF, DOC, DOCX maks. 5 MB)</label>
                 <input id="submission-file" type="file" accept=".pdf,.doc,.docx" required @change="file = $event.target.files?.[0] ?? null">
                 <label for="submission-note">Catatan untuk dosen</label>

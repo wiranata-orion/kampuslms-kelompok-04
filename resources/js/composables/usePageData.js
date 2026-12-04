@@ -13,6 +13,7 @@ export function usePageData(page) {
     const candidateSearch = ref('');
     const candidateSearchLoading = ref(false);
     const enrollmentSearch = ref('');
+    const submissionError = ref('');
     const loading = ref(false);
     const error = ref('');
     const fieldErrors = reactive({});
@@ -303,8 +304,7 @@ export function usePageData(page) {
                 if (form.file instanceof File) {
                     if (form.file.size > 5 * 1024 * 1024) {
                         const sizeInMb = (form.file.size / (1024 * 1024)).toFixed(2);
-                        error.value = `Ukuran file tugas maksimal 5 MB. (Ukuran file yang dipilih: ${sizeInMb} MB)`;
-                        fieldErrors.file = error.value;
+                        fieldErrors.file = `Ukuran file tugas maksimal 5 MB. (Ukuran file yang dipilih: ${sizeInMb} MB)`;
                         return;
                     }
                     body.append('file', form.file);
@@ -371,6 +371,11 @@ export function usePageData(page) {
                     Object.entries(responseErrors).map(([key, messages]) => [key, messages[0]]),
                 ));
             }
+            if (page === 'submission-form' && requestError.response?.status === 413) {
+                fieldErrors.file = getErrorMessage(requestError);
+                return;
+            }
+            if (page === 'submission-form' && responseErrors?.file) return;
             error.value = getErrorMessage(requestError);
         }
     }
@@ -513,21 +518,22 @@ export function usePageData(page) {
 
     async function submitAssignment(file, note) {
         error.value = '';
+        submissionError.value = '';
         if (!file) {
-            error.value = 'Pilih berkas pengumpulan terlebih dahulu.';
+            submissionError.value = 'Pilih berkas pengumpulan terlebih dahulu.';
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
             const sizeInMb = (file.size / (1024 * 1024)).toFixed(2);
-            error.value = `Ukuran file tugas maksimal 5 MB. (Ukuran file yang dipilih: ${sizeInMb} MB)`;
+            submissionError.value = `Ukuran file tugas maksimal 5 MB. (Ukuran file yang dipilih: ${sizeInMb} MB)`;
             return;
         }
 
         const allowedExtensions = ['pdf', 'doc', 'docx'];
         const ext = file.name.split('.').pop()?.toLowerCase();
         if (!allowedExtensions.includes(ext)) {
-            error.value = 'Format file tugas harus berupa PDF, DOC, atau DOCX.';
+            submissionError.value = 'Format file tugas harus berupa PDF, DOC, atau DOCX.';
             return;
         }
 
@@ -538,7 +544,7 @@ export function usePageData(page) {
             const response = await api.post(`/assignments/${data.value.id}/submissions`, body);
             await router.push(`/submissions/${response.data.data.id}`);
         } catch (requestError) {
-            error.value = getErrorMessage(requestError);
+            submissionError.value = getErrorMessage(requestError);
         }
     }
 
@@ -562,7 +568,7 @@ export function usePageData(page) {
 
     return {
         user, data, rows, lecturers, candidates, candidateSearch, candidateSearchLoading, enrollmentSearch,
-        loading, error, fieldErrors, search, status, role, currentPage, pagination, form, fields, mode, router,
+        submissionError, loading, error, fieldErrors, search, status, role, currentPage, pagination, form, fields, mode, router,
         load, submit, login, remove, removeStudent, searchEnrollments, searchEnrollmentCandidates,
         readNotification, readAllNotifications, publishGrade, download, preview, submitAssignment, goToPage, setFile,
     };
